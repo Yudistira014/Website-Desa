@@ -227,14 +227,14 @@ const db = mysql.createPool({
 
 // --- DATABASE SIMULASI (Data Asli Anda + Data Fitur Baru) ---
 const infoDesa = {
-    nama: "Desa Sukamakmur",
+    nama: "Desa Cendana Putih 2",
     kepalaDesa: "Bpk. Budi Santoso",
     populasi: "3.500",
     wilayah: {
-        deskripsi: "Desa Sukamakmur terletak di dataran rendah yang subur dengan lanskap sawah, perumahan, dan area publik yang terawat.",
+        deskripsi: "Desa Cendana Putih 2 terletak di dataran rendah yang subur dengan lanskap sawah, perumahan, dan area publik yang terawat.",
         dusun: ["Dusun Karang", "Dusun Mulyo", "Dusun Makmur"]
     },
-    visi: "Mewujudkan Desa Sukamakmur yang Mandiri, Sejahtera, dan Berbudaya melalui Tata Kelola Pemerintahan yang Transparan dan Inovatif.",
+    visi: "Mewujudkan Desa Cendana Putih 2 yang Mandiri, Sejahtera, dan Berbudaya melalui Tata Kelola Pemerintahan yang Transparan dan Inovatif.",
     misi: [
         "Meningkatkan kualitas pelayanan publik berbasis digital untuk efisiensi birokrasi.",
         "Membangun infrastruktur desa yang merata dan berkelanjutan.",
@@ -270,7 +270,7 @@ const infoDesa = {
             slug: "kontak-darurat",
             desc: "Hubungi petugas desa dalam keadaan darurat.",
             detail: {
-                headline: "Kontak Darurat Desa Sukamakmur",
+                headline: "Kontak Darurat Desa Cendana Putih 2",
                 content: "Untuk kondisi darurat, segera hubungi petugas desa atau tenaga kesehatan melalui nomor yang tersedia. Pastikan Anda menjelaskan situasi dengan jelas agar respons cepat dapat diberikan.",
                 langkah: [
                     "Hubungi nomor darurat desa melalui telepon atau WhatsApp.",
@@ -296,7 +296,7 @@ const infoDesa = {
             desc: "Pelaporan mutasi, kelahiran, dan kematian warga.",
             detail: {
                 headline: "Layanan Administrasi Kependudukan",
-                content: "Bantu warga Desa Sukamakmur memperbarui data kependudukan secara mudah, termasuk mutasi, kelahiran, kematian, dan perubahan identitas.",
+                content: "Bantu warga Desa Cendana Putih 2 memperbarui data kependudukan secara mudah, termasuk mutasi, kelahiran, kematian, dan perubahan identitas.",
                 langkah: [
                     "Laporkan perubahan data keluarga ke kantor desa.",
                     "Lengkapi dokumen pendukung sesuai jenis pelaporan.",
@@ -356,7 +356,7 @@ const infoDesa = {
     pemerintahan: {
         desa: {
             judul: "Pemerintah Desa",
-            deskripsi: "Pemerintahan Desa Sukamakmur bertugas membangun pelayanan publik yang ramah dan transparan, mengelola anggaran desa, serta memberdayakan warga melalui program pembangunan berkelanjutan.",
+            deskripsi: "Pemerintahan Desa Cendana Putih 2 bertugas membangun pelayanan publik yang ramah dan transparan, mengelola anggaran desa, serta memberdayakan warga melalui program pembangunan berkelanjutan.",
             struktur: [
                 "Kepala Desa",
                 "Sekretaris Desa",
@@ -482,12 +482,13 @@ async function ensureKesehatanTable(conn = db) {
             tanggal VARCHAR(100) NOT NULL
         )
     `);
+    await conn.query("UPDATE layanan_kesehatan SET lokasi = REPLACE(lokasi, 'Desa Sukamakmur', 'Desa Cendana Putih 2') WHERE lokasi LIKE '%Desa Sukamakmur%'");
     const [rows] = await conn.query('SELECT COUNT(*) AS total FROM layanan_kesehatan');
     if (rows[0].total === 0) {
         const tanggal = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
         const defaults = [
             ['Posyandu Balita & Ibu Hamil', 'Posyandu', 'Setiap Rabu pekan ke-2, 08.00 – 11.30 WIB', 'Balai Dusun Karang', 'Bidan Siti Rahma', '081298765432', 'Aktif', 'Penimbangan balita, pemberian vitamin A, pemeriksaan kehamilan, dan penyuluhan gizi.', tanggal],
-            ['Layanan Ambulans Desa 24 Jam', 'Ambulans Desa', 'Siaga 24 Jam (Senin – Minggu)', 'Kantor Desa Sukamakmur', 'Tim Siaga Kesehatan Desa', '081298765432', 'Aktif', 'Layanan rujukan darurat ke Puskesmas atau RS terdekat secara gratis bagi warga desa.', tanggal],
+            ['Layanan Ambulans Desa 24 Jam', 'Ambulans Desa', 'Siaga 24 Jam (Senin – Minggu)', 'Kantor Desa Cendana Putih 2', 'Tim Siaga Kesehatan Desa', '081298765432', 'Aktif', 'Layanan rujukan darurat ke Puskesmas atau RS terdekat secara gratis bagi warga desa.', tanggal],
             ['Posbindu & Posyandu Lansia', 'Pemeriksaan Umum', 'Setiap Jumat pekan ke-1, 08.00 – 11.00 WIB', 'Balai Dusun Mulyo', 'dr. Hendra Wijaya & Kader', '085712345678', 'Aktif', 'Cek tekanan darah, gula darah, kolesterol, dan senam lansia bersama.', tanggal]
         ];
         for (const item of defaults) {

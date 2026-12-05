@@ -75,13 +75,13 @@
 html {
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--nav-height) + 16px);
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 body {
     min-height: 100vh;
     width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
     display: flex;
     flex-direction: column;
     font-family: var(--font);
@@ -332,13 +332,26 @@ textarea {
 }
 
 /* 5. Navbar ------------------------------------------------------------------ */
+body:has(> .navbar),
+body.has-fixed-nav {
+    padding-top: var(--nav-height);
+}
+
 .navbar {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
     z-index: 100;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: saturate(160%) blur(10px);
     border-bottom: 1px solid var(--line);
+    transition: box-shadow var(--ease), background-color var(--ease);
+}
+
+.navbar.is-scrolled {
+    box-shadow: var(--shadow-sm);
 }
 
 .navbar-inner {

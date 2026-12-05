@@ -3,6 +3,24 @@
     const MOBILE_QUERY = window.matchMedia('(max-width: 960px)');
 
     document.querySelectorAll('.navbar').forEach(navbar => {
+        document.body.classList.add('has-fixed-nav');
+
+        const syncNavHeight = () => {
+            const h = Math.ceil(navbar.getBoundingClientRect().height);
+            if (h > 0) document.documentElement.style.setProperty('--nav-height', h + 'px');
+        };
+        syncNavHeight();
+        window.addEventListener('resize', syncNavHeight);
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(syncNavHeight).observe(navbar);
+        }
+
+        const syncNavScroll = () => {
+            navbar.classList.toggle('is-scrolled', window.scrollY > 8);
+        };
+        syncNavScroll();
+        window.addEventListener('scroll', syncNavScroll, { passive: true });
+
         const menuToggle = navbar.querySelector('.menu-toggle');
         const navLinks = navbar.querySelector('.nav-links');
 

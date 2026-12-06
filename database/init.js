@@ -4,7 +4,7 @@ const mysql = require('mysql2/promise');
 
 (async () => {
   try {
-    const sql = await fs.readFile(__dirname + '/init_db.sql', 'utf8');
+    const sql = await fs.readFile(__dirname + '/schema.sql', 'utf8');
     const connection = await mysql.createConnection({
       host: process.env.DB_HOST || 'localhost',
       user: process.env.DB_USER || 'root',

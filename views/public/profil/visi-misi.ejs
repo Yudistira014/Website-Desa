@@ -1,13 +1,13 @@
-<%- include('partials/head', { title: 'Visi & Misi', bodyClass: 'page-muted' }) %>
-<%- include('partials/navbar', { active: 'profil', activeSub: '/profil/visi-misi' }) %>
+<%- include('../../partials/head', { title: 'Visi & Misi', bodyClass: 'page-muted' }) %>
+<%- include('../../partials/navbar', { active: 'profil', activeSub: '/profil/visi-misi' }) %>
 
 <main id="konten">
-    <%- include('partials/page-header', {
+    <%- include('../../partials/page-header', {
         heading: 'Visi & Misi',
         lead: 'Cita-cita dan arah kebijakan pembangunan ' + desa.nama + '.',
         crumbs: [{ label: 'Profil Desa', href: '/profil' }, { label: 'Visi & Misi' }]
     }) %>
-    <%- include('partials/subnav', {
+    <%- include('../../partials/subnav', {
         tabs: [{ label: 'Visi & Misi', href: '/profil/visi-misi' }, { label: 'Wilayah Desa', href: '/profil/wilayah-desa' }],
         current: '/profil/visi-misi'
     }) %>
@@ -21,7 +21,7 @@
 
             <article class="card">
                 <div class="card-header">
-                    <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'target' }) %></span> Misi</h2>
+                    <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../../partials/icon', { name: 'target' }) %></span> Misi</h2>
                     <span class="badge badge-primary"><%= desa.misi.length %> poin</span>
                 </div>
                 <ol class="list-number">
@@ -36,11 +36,11 @@
                     <h3>Kenali wilayah desa kami</h3>
                     <p>Lihat kondisi geografis dan pembagian dusun di <%= desa.nama %>.</p>
                 </div>
-                <a href="/profil/wilayah-desa" class="btn btn-light">Wilayah Desa <%- include('partials/icon', { name: 'arrow-right' }) %></a>
+                <a href="/profil/wilayah-desa" class="btn btn-light">Wilayah Desa <%- include('../../partials/icon', { name: 'arrow-right' }) %></a>
             </div>
         </div>
     </section>
 </main>
 
-<%- include('partials/footer') %>
-<%- include('partials/end') %>
+<%- include('../../partials/footer') %>
+<%- include('../../partials/end') %>

@@ -1,0 +1,116 @@
+// Middleware autentikasi, session, dan signed cookie (desa_auth)
+const session = require('express-session');
+const crypto = require('crypto');
+
+const sessionSecret = process.env.SESSION_SECRET || 'secret-desa';
+const AUTH_COOKIE_NAME = 'desa_auth';
+const AUTH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 hari
+
+function parseCookies(cookieHeader) {
+    const list = {};
+    if (!cookieHeader) return list;
+    cookieHeader.split(';').forEach(cookie => {
+        const idx = cookie.indexOf('=');
+        if (idx < 0) return;
+        const key = cookie.slice(0, idx).trim();
+        const val = cookie.slice(idx + 1).trim();
+        try {
+            list[key] = decodeURIComponent(val);
+        } catch (err) {
+            list[key] = val;
+        }
+    });
+    return list;
+}
+
+function signAuthToken(user) {
+    const payload = Buffer.from(JSON.stringify({
+        username: user.username,
+        role: user.role,
+        exp: Date.now() + AUTH_MAX_AGE_MS
+    })).toString('base64url');
+    const sig = crypto.createHmac('sha256', sessionSecret).update(payload).digest('base64url');
+    return `${payload}.${sig}`;
+}
+
+function verifyAuthToken(token) {
+    if (!token || typeof token !== 'string') return null;
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [payload, sig] = parts;
+    const expected = crypto.createHmac('sha256', sessionSecret).update(payload).digest('base64url');
+    const sigBuf = Buffer.from(sig);
+    const expBuf = Buffer.from(expected);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return null;
+    try {
+        const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+        if (!data || !data.username || !data.role || (data.exp && Date.now() > data.exp)) return null;
+        return { username: data.username, role: data.role };
+    } catch (err) {
+        return null;
+    }
+}
+
+function setAuthCookie(res, user) {
+    res.cookie(AUTH_COOKIE_NAME, signAuthToken(user), {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: AUTH_MAX_AGE_MS,
+        path: '/'
+    });
+}
+
+function clearAuthCookie(res) {
+    res.clearCookie(AUTH_COOKIE_NAME, { path: '/' });
+}
+
+const sessionMiddleware = session({
+    secret: sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: AUTH_MAX_AGE_MS
+    }
+});
+
+function restoreAuthMiddleware(req, res, next) {
+    if (!req.session.user) {
+        const cookies = parseCookies(req.headers.cookie);
+        const restoredUser = verifyAuthToken(cookies[AUTH_COOKIE_NAME]);
+        if (restoredUser) {
+            req.session.user = restoredUser;
+        }
+    }
+    res.locals.user = req.session.user || null;
+    res.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+    next();
+}
+
+function cekAdmin(req, res, next) {
+    if (req.session.user && req.session.user.role === 'admin') {
+        next();
+    } else {
+        res.redirect('/login?error=Akses Khusus Admin!');
+    }
+}
+
+function cekUser(req, res, next) {
+    if (req.session.user && (req.session.user.role === 'user' || req.session.user.role === 'admin')) {
+        next();
+    } else {
+        res.redirect('/login?error=Silahkan Login Terlebih Dahulu!');
+    }
+}
+
+module.exports = {
+    sessionMiddleware,
+    restoreAuthMiddleware,
+    setAuthCookie,
+    clearAuthCookie,
+    cekAdmin,
+    cekUser
+};

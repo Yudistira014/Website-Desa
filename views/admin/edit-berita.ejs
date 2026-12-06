@@ -1,9 +1,9 @@
-<%- include('partials/head', { title: 'Edit Berita', bodyClass: 'page-muted admin-body' }) %>
+<%- include('../partials/head', { title: 'Edit Berita', bodyClass: 'page-muted admin-body' }) %>
 
 <% const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto; %>
 
 <div class="admin-shell">
-    <%- include('partials/admin-sidebar', {
+    <%- include('../partials/admin-sidebar', {
         activeMenu: 'daftar-berita',
         baseHref: '/admin'
     }) %>
@@ -21,7 +21,7 @@
                 </div>
             </div>
             <div class="admin-topbar-actions">
-                <a href="/admin/daftar-berita" class="btn btn-outline btn-sm"><%- include('partials/icon', { name: 'arrow-left' }) %> Kembali</a>
+                <a href="/admin/daftar-berita" class="btn btn-outline btn-sm"><%- include('../partials/icon', { name: 'arrow-left' }) %> Kembali</a>
             </div>
         </header>
 
@@ -54,8 +54,8 @@
             </section>
         </main>
 
-        <%- include('partials/footer', { simple: true }) %>
+        <%- include('../partials/footer', { simple: true }) %>
     </div>
 </div>
 
-<%- include('partials/end') %>
+<%- include('../partials/end') %>

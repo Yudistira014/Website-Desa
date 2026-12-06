@@ -1,5 +1,5 @@
-<%- include('partials/head', { title: 'Beranda' }) %>
-<%- include('partials/navbar', { active: 'beranda' }) %>
+<%- include('../partials/head', { title: 'Beranda' }) %>
+<%- include('../partials/navbar', { active: 'beranda' }) %>
 
 <%
 const serviceIcon = {
@@ -24,7 +24,7 @@ const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto;
                 <h1 class="hero-enter hero-enter-2">Selamat Datang di <span class="hero-highlight"><%= desa.nama %></span></h1>
                 <p class="hero-lead hero-enter hero-enter-3"><%= desa.tagline || 'Pusat informasi, layanan administrasi, dan kabar terbaru untuk seluruh warga desa — mudah diakses kapan saja.' %></p>
                 <div class="hero-actions hero-enter hero-enter-4">
-                    <a href="#layanan" class="btn btn-light btn-shine">Jelajahi Layanan <%- include('partials/icon', { name: 'arrow-right' }) %></a>
+                    <a href="#layanan" class="btn btn-light btn-shine">Jelajahi Layanan <%- include('../partials/icon', { name: 'arrow-right' }) %></a>
                     <a href="/profil/visi-misi" class="btn btn-ghost-light">Kenali Desa Kami</a>
                 </div>
             </div>
@@ -36,19 +36,19 @@ const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto;
         <div class="container">
             <div class="hero-stats-grid" data-reveal="up">
                 <div class="hero-stat">
-                    <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'user' }) %></span>
+                    <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'user' }) %></span>
                     <div><strong><%= desa.kepalaDesa %></strong><span>Kepala Desa</span></div>
                 </div>
                 <div class="hero-stat">
-                    <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'users' }) %></span>
+                    <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'users' }) %></span>
                     <div><strong><span data-countup="<%= desa.populasi %>"><%= desa.populasi %></span> Jiwa</strong><span>Jumlah Penduduk</span></div>
                 </div>
                 <div class="hero-stat">
-                    <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'map' }) %></span>
+                    <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'map' }) %></span>
                     <div><strong><span data-countup="<%= desa.wilayah.dusun.length %>"><%= desa.wilayah.dusun.length %></span> Dusun</strong><span>Wilayah Administratif</span></div>
                 </div>
                 <div class="hero-stat">
-                    <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'layers' }) %></span>
+                    <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'layers' }) %></span>
                     <div><strong><span data-countup="<%= desa.layanan.length %>"><%= desa.layanan.length %></span> Layanan</strong><span>Layanan Masyarakat</span></div>
                 </div>
             </div>
@@ -66,14 +66,14 @@ const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto;
             <div class="grid grid-3">
                 <% desa.layanan.forEach(function(item, idx) { %>
                     <article class="card service-card" data-reveal="up" data-reveal-delay="<%= idx * 80 %>">
-                        <span class="icon-box"><%- include('partials/icon', { name: serviceIcon[item.slug] || 'home' }) %></span>
+                        <span class="icon-box"><%- include('../partials/icon', { name: serviceIcon[item.slug] || 'home' }) %></span>
                         <h3><%= item.nama %></h3>
                         <p><%= item.desc %></p>
                         <a href="/layanan/<%= item.slug %>" class="link-arrow">Pelajari layanan <span aria-hidden="true">→</span></a>
                     </article>
                 <% }); %>
                 <article class="card service-card" data-reveal="up" data-reveal-delay="<%= desa.layanan.length * 80 %>">
-                    <span class="icon-box icon-box-accent"><%- include('partials/icon', { name: 'chat' }) %></span>
+                    <span class="icon-box icon-box-accent"><%- include('../partials/icon', { name: 'chat' }) %></span>
                     <h3>Pengaduan &amp; Aspirasi</h3>
                     <p>Sampaikan keluhan, saran, atau permohonan informasi langsung kepada pemerintah desa.</p>
                     <a href="/layanan/pengaduan" class="link-arrow">Sampaikan aspirasi <span aria-hidden="true">→</span></a>
@@ -91,15 +91,15 @@ const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto;
                 <p><%= desa.wilayah.deskripsi %></p>
                 <div class="about-links">
                     <a href="/profil/visi-misi" class="card feature-card" data-reveal="up" style="--reveal-delay: 80ms">
-                        <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'target' }) %></span>
+                        <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'target' }) %></span>
                         <div><h3>Visi &amp; Misi</h3><p>Arah kebijakan dan cita-cita pembangunan desa.</p></div>
                     </a>
                     <a href="/profil/wilayah-desa" class="card feature-card" data-reveal="up" style="--reveal-delay: 160ms">
-                        <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'map' }) %></span>
+                        <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'map' }) %></span>
                         <div><h3>Wilayah Desa</h3><p>Kondisi geografis dan pembagian dusun.</p></div>
                     </a>
                     <a href="/pemerintahan/desa" class="card feature-card" data-reveal="up" style="--reveal-delay: 240ms">
-                        <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'building' }) %></span>
+                        <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'building' }) %></span>
                         <div><h3>Pemerintahan</h3><p>Struktur pemerintah desa, BPD, dan LPMD.</p></div>
                     </a>
                 </div>
@@ -127,11 +127,11 @@ const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto;
                                 <% if (item.foto) { %>
                                     <img src="<%= imgSrc(item.foto) %>" alt="<%= item.judul %>" loading="lazy" decoding="async">
                                 <% } else { %>
-                                    <div class="news-card-placeholder"><%- include('partials/icon', { name: 'news' }) %></div>
+                                    <div class="news-card-placeholder"><%- include('../partials/icon', { name: 'news' }) %></div>
                                 <% } %>
                             </div>
                             <div class="news-card-body">
-                                <span class="meta-date"><%- include('partials/icon', { name: 'calendar' }) %><%= item.tanggal %></span>
+                                <span class="meta-date"><%- include('../partials/icon', { name: 'calendar' }) %><%= item.tanggal %></span>
                                 <h3><%= item.judul %></h3>
                                 <p class="news-summary"><%= item.ringkasan %></p>
                                 <button type="button" class="read-more" aria-expanded="false"><span class="read-more-label">Baca selengkapnya</span> <span aria-hidden="true" class="read-more-icon">↓</span></button>
@@ -141,7 +141,7 @@ const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto;
                 </div>
             <% } else { %>
                 <div class="empty-state" data-reveal="up">
-                    <span class="icon-box"><%- include('partials/icon', { name: 'news' }) %></span>
+                    <span class="icon-box"><%- include('../partials/icon', { name: 'news' }) %></span>
                     <h3>Belum ada berita</h3>
                     <p>Berita terbaru akan ditampilkan di sini. Silakan kembali lagi nanti.</p>
                 </div>
@@ -159,7 +159,7 @@ const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto;
                     <p>Potret kegiatan dan kebersamaan warga <%= desa.nama %>.</p>
                 </div>
                 <% if (galeri && galeri.length) { %>
-                    <a class="btn btn-outline" href="/galeri">Lihat semua dokumentasi <%- include('partials/icon', { name: 'arrow-right' }) %></a>
+                    <a class="btn btn-outline" href="/galeri">Lihat semua dokumentasi <%- include('../partials/icon', { name: 'arrow-right' }) %></a>
                 <% } %>
             </div>
             <% if (galeri && galeri.length) { %>
@@ -176,7 +176,7 @@ const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto;
                 </div>
             <% } else { %>
                 <div class="empty-state" data-reveal="up">
-                    <span class="icon-box"><%- include('partials/icon', { name: 'image' }) %></span>
+                    <span class="icon-box"><%- include('../partials/icon', { name: 'image' }) %></span>
                     <h3>Belum ada dokumentasi</h3>
                     <p>Dokumentasi kegiatan desa akan ditampilkan di sini.</p>
                 </div>
@@ -185,7 +185,7 @@ const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto;
     </section>
 </main>
 
-<%- include('partials/footer') %>
+<%- include('../partials/footer') %>
 
 <script>
     (() => {
@@ -269,4 +269,4 @@ const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto;
         }
     })();
 </script>
-<%- include('partials/end') %>
+<%- include('../partials/end') %>

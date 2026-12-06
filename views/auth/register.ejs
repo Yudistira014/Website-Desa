@@ -1,4 +1,4 @@
-<%- include('partials/head', { title: 'Daftar Akun' }) %>
+<%- include('../partials/head', { title: 'Daftar Akun' }) %>
 
 <main class="auth-page" id="konten">
     <div class="auth-card">
@@ -19,15 +19,15 @@
 
             <ul class="auth-features">
                 <li>
-                    <span class="auth-feature-icon"><%- include('partials/icon', { name: 'check-circle' }) %></span>
+                    <span class="auth-feature-icon"><%- include('../partials/icon', { name: 'check-circle' }) %></span>
                     <span>Pendaftaran Cepat &amp; Mudah</span>
                 </li>
                 <li>
-                    <span class="auth-feature-icon"><%- include('partials/icon', { name: 'lock' }) %></span>
+                    <span class="auth-feature-icon"><%- include('../partials/icon', { name: 'lock' }) %></span>
                     <span>Keamanan Data Terjamin</span>
                 </li>
                 <li>
-                    <span class="auth-feature-icon"><%- include('partials/icon', { name: 'document' }) %></span>
+                    <span class="auth-feature-icon"><%- include('../partials/icon', { name: 'document' }) %></span>
                     <span>Layanan Mandiri 24 Jam</span>
                 </li>
             </ul>
@@ -50,7 +50,7 @@
 
             <% if (typeof error !== 'undefined' && error) { %>
                 <div class="alert alert-error" role="alert">
-                    <%- include('partials/icon', { name: 'alert-circle' }) %>
+                    <%- include('../partials/icon', { name: 'alert-circle' }) %>
                     <span><%= error %></span>
                 </div>
             <% } %>
@@ -59,7 +59,7 @@
                 <div class="form-group">
                     <label for="reg-username">Username Baru</label>
                     <div class="input-wrap">
-                        <%- include('partials/icon', { name: 'user', cls: 'input-icon' }) %>
+                        <%- include('../partials/icon', { name: 'user', cls: 'input-icon' }) %>
                         <input type="text" name="username" id="reg-username" autocomplete="username" required placeholder="Pilih username unik">
                     </div>
                 </div>
@@ -67,11 +67,11 @@
                 <div class="form-group">
                     <label for="reg-pwd">Kata Sandi</label>
                     <div class="input-wrap has-toggle">
-                        <%- include('partials/icon', { name: 'lock', cls: 'input-icon' }) %>
+                        <%- include('../partials/icon', { name: 'lock', cls: 'input-icon' }) %>
                         <input type="password" name="password" id="reg-pwd" autocomplete="new-password" required placeholder="Buat kata sandi">
                         <button type="button" class="password-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false" data-toggle-password="reg-pwd">
-                            <%- include('partials/icon', { name: 'eye', cls: 'icon-show' }) %>
-                            <%- include('partials/icon', { name: 'eye-off', cls: 'icon-hide' }) %>
+                            <%- include('../partials/icon', { name: 'eye', cls: 'icon-show' }) %>
+                            <%- include('../partials/icon', { name: 'eye-off', cls: 'icon-hide' }) %>
                         </button>
                     </div>
                 </div>
@@ -79,18 +79,18 @@
                 <div class="form-group">
                     <label for="reg-pwd-confirm">Konfirmasi Kata Sandi</label>
                     <div class="input-wrap has-toggle">
-                        <%- include('partials/icon', { name: 'check-circle', cls: 'input-icon' }) %>
+                        <%- include('../partials/icon', { name: 'check-circle', cls: 'input-icon' }) %>
                         <input type="password" name="confirmPassword" id="reg-pwd-confirm" autocomplete="new-password" required placeholder="Ulangi kata sandi">
                         <button type="button" class="password-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false" data-toggle-password="reg-pwd-confirm">
-                            <%- include('partials/icon', { name: 'eye', cls: 'icon-show' }) %>
-                            <%- include('partials/icon', { name: 'eye-off', cls: 'icon-hide' }) %>
+                            <%- include('../partials/icon', { name: 'eye', cls: 'icon-show' }) %>
+                            <%- include('../partials/icon', { name: 'eye-off', cls: 'icon-hide' }) %>
                         </button>
                     </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block auth-submit">
                     <span>Daftar Sekarang</span>
-                    <%- include('partials/icon', { name: 'arrow-right' }) %>
+                    <%- include('../partials/icon', { name: 'arrow-right' }) %>
                 </button>
             </form>
 
@@ -98,7 +98,7 @@
                 <p>Sudah punya akun? <a href="/login">Masuk di sini</a></p>
                 <p>
                     <a href="/" class="auth-back-link">
-                        <%- include('partials/icon', { name: 'arrow-left' }) %>
+                        <%- include('../partials/icon', { name: 'arrow-left' }) %>
                         <span>Kembali ke Beranda</span>
                     </a>
                 </p>

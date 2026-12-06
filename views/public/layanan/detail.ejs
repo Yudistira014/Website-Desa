@@ -1,8 +1,8 @@
-<%- include('partials/head', { title: layanan.nama, bodyClass: 'page-muted' }) %>
-<%- include('partials/navbar', { active: 'layanan', activeSub: '/layanan/' + layanan.slug }) %>
+<%- include('../../partials/head', { title: layanan.nama, bodyClass: 'page-muted' }) %>
+<%- include('../../partials/navbar', { active: 'layanan', activeSub: '/layanan/' + layanan.slug }) %>
 
 <main id="konten">
-    <%- include('partials/page-header', {
+    <%- include('../../partials/page-header', {
         heading: layanan.nama,
         lead: layanan.detail.headline,
         crumbs: [{ label: 'Layanan', href: '/#layanan' }, { label: layanan.nama }]
@@ -13,7 +13,7 @@
             <div class="stack">
                 <article class="card">
                     <div class="card-header">
-                        <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'document' }) %></span> Tentang Layanan</h2>
+                        <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../../partials/icon', { name: 'document' }) %></span> Tentang Layanan</h2>
                     </div>
                     <p><%= layanan.detail.content %></p>
                 </article>
@@ -21,7 +21,7 @@
                 <div class="grid grid-2">
                     <article class="card">
                         <div class="card-header">
-                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'clipboard' }) %></span> Cara Menggunakan</h2>
+                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../../partials/icon', { name: 'clipboard' }) %></span> Cara Menggunakan</h2>
                         </div>
                         <ol class="list-number">
                             <% layanan.detail.langkah.forEach(function(step) { %>
@@ -32,7 +32,7 @@
 
                     <article class="card">
                         <div class="card-header">
-                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'check-circle' }) %></span> Syarat &amp; Dokumen</h2>
+                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../../partials/icon', { name: 'check-circle' }) %></span> Syarat &amp; Dokumen</h2>
                         </div>
                         <ul class="list-check">
                             <% layanan.detail.syarat.forEach(function(item) { %>
@@ -52,10 +52,10 @@
                         </div>
 
                         <% if (typeof success !== 'undefined' && success) { %>
-                            <div class="alert alert-success" role="status"><%- include('partials/icon', { name: 'check-circle' }) %> Pengajuan surat pengantar berhasil dikirim. Kami akan memprosesnya sesegera mungkin.</div>
+                            <div class="alert alert-success" role="status"><%- include('../../partials/icon', { name: 'check-circle' }) %> Pengajuan surat pengantar berhasil dikirim. Kami akan memprosesnya sesegera mungkin.</div>
                         <% } %>
                         <% if (typeof error !== 'undefined' && error) { %>
-                            <div class="alert alert-error" role="alert"><%- include('partials/icon', { name: 'alert-circle' }) %> Maaf, pengajuan gagal dikirim. Silakan coba lagi.</div>
+                            <div class="alert alert-error" role="alert"><%- include('../../partials/icon', { name: 'alert-circle' }) %> Maaf, pengajuan gagal dikirim. Silakan coba lagi.</div>
                         <% } %>
 
                         <% if (user) { %>
@@ -98,7 +98,7 @@
                             </form>
                         <% } else { %>
                             <div class="callout">
-                                <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'lock' }) %></span>
+                                <span class="icon-box icon-box-sm"><%- include('../../partials/icon', { name: 'lock' }) %></span>
                                 <div>
                                     <h3>Masuk terlebih dahulu</h3>
                                     <p>Silakan <a href="/login">masuk</a> atau <a href="/register">daftar akun</a> untuk mengajukan surat pengantar.</p>
@@ -126,7 +126,7 @@
                                         <span class="label"><%= item.jenis %></span>
                                         <span class="value"><%= item.nilai %></span>
                                         <div class="actions">
-                                            <a href="tel:<%= phoneNumber %>" class="btn btn-primary btn-sm"><%- include('partials/icon', { name: 'phone' }) %> Panggil</a>
+                                            <a href="tel:<%= phoneNumber %>" class="btn btn-primary btn-sm"><%- include('../../partials/icon', { name: 'phone' }) %> Panggil</a>
                                             <a href="https://wa.me/<%= waNumber %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">WhatsApp</a>
                                         </div>
                                     </div>
@@ -144,7 +144,7 @@
                     <article class="card card-highlight">
                         <div class="card-header">
                             <div>
-                                <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'health' }) %></span> Jadwal &amp; Layanan Kesehatan Desa</h2>
+                                <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../../partials/icon', { name: 'health' }) %></span> Jadwal &amp; Layanan Kesehatan Desa</h2>
                                 <p class="card-subtitle">Informasi jadwal Posyandu, imunisasi, pemeriksaan, dan layanan ambulans aktif di <%= desa.nama %>.</p>
                             </div>
                             <span class="badge badge-primary"><%= daftarKesehatan.length %> layanan aktif</span>
@@ -171,7 +171,7 @@
                                         <% } %>
                                         <% if (phoneNumber) { %>
                                             <div class="item-actions">
-                                                <a href="tel:<%= phoneNumber %>" class="btn btn-primary btn-sm"><%- include('partials/icon', { name: 'phone' }) %> Hubungi (<%= item.kontak %>)</a>
+                                                <a href="tel:<%= phoneNumber %>" class="btn btn-primary btn-sm"><%- include('../../partials/icon', { name: 'phone' }) %> Hubungi (<%= item.kontak %>)</a>
                                                 <a href="https://wa.me/<%= waNumber %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">WhatsApp</a>
                                             </div>
                                         <% } %>
@@ -196,7 +196,7 @@
                     <article class="card card-highlight">
                         <div class="card-header">
                             <div>
-                                <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'heart' }) %></span> Daftar Warga Penerima Bantuan</h2>
+                                <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../../partials/icon', { name: 'heart' }) %></span> Daftar Warga Penerima Bantuan</h2>
                                 <p class="card-subtitle">Daftar warga yang telah diverifikasi oleh pemerintah <%= desa.nama %> untuk menerima bantuan sosial.</p>
                             </div>
                             <span class="badge badge-primary"><%= daftarBantuan.length %> penerima</span>
@@ -261,7 +261,7 @@
                     </nav>
                 </div>
                 <div class="callout">
-                    <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'building' }) %></span>
+                    <span class="icon-box icon-box-sm"><%- include('../../partials/icon', { name: 'building' }) %></span>
                     <div>
                         <h3>Butuh bantuan?</h3>
                         <p>Kunjungi kantor desa pada jam kerja atau hubungi petugas melalui <a href="/layanan/kontak-darurat">kontak desa</a>.</p>
@@ -272,5 +272,5 @@
     </section>
 </main>
 
-<%- include('partials/footer') %>
-<%- include('partials/end') %>
+<%- include('../../partials/footer') %>
+<%- include('../../partials/end') %>

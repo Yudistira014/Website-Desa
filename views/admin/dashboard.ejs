@@ -83,10 +83,10 @@ const daftarKesehatan = (typeof layananKesehatan !== 'undefined' && Array.isArra
 const kesehatanAktif = daftarKesehatan.filter(k => k.status === 'Aktif').length;
 const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
 %>
-<%- include('partials/head', { title: pageMeta.title + ' - Admin', bodyClass: 'page-muted admin-body' }) %>
+<%- include('../partials/head', { title: pageMeta.title + ' - Admin', bodyClass: 'page-muted admin-body' }) %>
 
 <div class="admin-shell">
-    <%- include('partials/admin-sidebar', {
+    <%- include('../partials/admin-sidebar', {
         activeMenu: activeSection,
         counts: {
             berita: daftarBerita.length,
@@ -111,13 +111,13 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                 </div>
             </div>
             <div class="admin-topbar-actions">
-                <a href="/" class="btn btn-outline btn-sm">Lihat Situs <%- include('partials/icon', { name: 'arrow-right' }) %></a>
+                <a href="/" class="btn btn-outline btn-sm">Lihat Situs <%- include('../partials/icon', { name: 'arrow-right' }) %></a>
             </div>
         </header>
 
         <main id="konten" class="admin-content">
             <% if (error) { %>
-                <div class="alert alert-error" role="alert"><%- include('partials/icon', { name: 'alert-circle' }) %> <%= error %></div>
+                <div class="alert alert-error" role="alert"><%- include('../partials/icon', { name: 'alert-circle' }) %> <%= error %></div>
             <% } %>
             <% if (success) { %>
                 <!-- Notifikasi Toast Sukses (Simple & Non-intrusive) -->
@@ -140,7 +140,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                 </div>
             <% } %>
             <% if (activeSection === 'kelola-galeri' && isVercel && !hasVercelBlobConfig) { %>
-                <div class="alert alert-warning" role="alert"><%- include('partials/icon', { name: 'alert-circle' }) %> Hubungkan Vercel Blob dengan akses publik ke project ini agar unggahan galeri dapat disimpan.</div>
+                <div class="alert alert-warning" role="alert"><%- include('../partials/icon', { name: 'alert-circle' }) %> Hubungkan Vercel Blob dengan akses publik ke project ini agar unggahan galeri dapat disimpan.</div>
             <% } %>
 
             <% if (activeSection === 'ringkasan') { %>
@@ -148,19 +148,19 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                 <section class="admin-section">
                     <div class="dash-stats">
                         <a href="/admin/kependudukan" class="card stat-card stat-card-link">
-                            <span class="icon-box"><%- include('partials/icon', { name: 'users' }) %></span>
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'users' }) %></span>
                             <div><strong><%= totalPopulasi.toLocaleString('id-ID') %></strong><span>Total penduduk (<%= totalKK.toLocaleString('id-ID') %> KK)</span></div>
                         </a>
                         <a href="/admin/daftar-berita" class="card stat-card stat-card-link">
-                            <span class="icon-box"><%- include('partials/icon', { name: 'news' }) %></span>
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'news' }) %></span>
                             <div><strong><%= daftarBerita.length %></strong><span>Berita terbit</span></div>
                         </a>
                         <a href="/admin/laporan-warga" class="card stat-card stat-card-link">
-                            <span class="icon-box"><%- include('partials/icon', { name: 'inbox' }) %></span>
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'inbox' }) %></span>
                             <div><strong><%= daftarLaporan.length %></strong><span>Laporan warga</span></div>
                         </a>
                         <a href="/admin/surat-pengantar" class="card stat-card stat-card-link">
-                            <span class="icon-box icon-box-accent"><%- include('partials/icon', { name: 'document' }) %></span>
+                            <span class="icon-box icon-box-accent"><%- include('../partials/icon', { name: 'document' }) %></span>
                             <div><strong><%= suratMenunggu %></strong><span>Surat menunggu</span></div>
                         </a>
                     </div>
@@ -169,37 +169,37 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                     <div class="card mb-16">
                         <div class="card-header">
                             <div>
-                                <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'layers' }) %></span> Menu Kelola Cepat</h2>
+                                <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'layers' }) %></span> Menu Kelola Cepat</h2>
                                 <p class="card-subtitle">Pilih modul administrasi desa yang ingin Anda kelola.</p>
                             </div>
                         </div>
                         <div class="quick-grid">
                             <a href="/admin/kependudukan" class="card feature-card">
-                                <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'chart' }) %></span>
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'chart' }) %></span>
                                 <div><h3>Grafik Kependudukan</h3><p>Hitung &amp; perbarui statistik penduduk per dusun.</p></div>
                             </a>
                             <a href="/admin/keuangan" class="card feature-card">
-                                <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'wallet' }) %></span>
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'wallet' }) %></span>
                                 <div><h3>Dana Masuk &amp; Keluar</h3><p>Saldo kas: <strong><%= (saldoKasDesa < 0 ? '-' : '') + formatRp(saldoKasDesa) %></strong></p></div>
                             </a>
                             <a href="/admin/bantuan-desa" class="card feature-card">
-                                <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'heart' }) %></span>
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'heart' }) %></span>
                                 <div><h3>Penerima Bantuan (<%= daftarBantuan.length %>)</h3><p>Data warga yang membutuhkan bantuan desa.</p></div>
                             </a>
                             <a href="/admin/layanan-kesehatan" class="card feature-card">
-                                <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'health' }) %></span>
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'health' }) %></span>
                                 <div><h3>Layanan Kesehatan (<%= kesehatanAktif %> aktif)</h3><p>Jadwal Posyandu, imunisasi, dan ambulans desa.</p></div>
                             </a>
                             <a href="/admin/terbitkan-berita" class="card feature-card">
-                                <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'megaphone' }) %></span>
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'megaphone' }) %></span>
                                 <div><h3>Terbitkan Berita</h3><p>Tulis berita atau pengumuman baru untuk warga.</p></div>
                             </a>
                             <a href="/admin/kelola-galeri" class="card feature-card">
-                                <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'image' }) %></span>
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'image' }) %></span>
                                 <div><h3>Kelola Galeri (<%= daftarGaleri.length %>)</h3><p>Unggah dokumentasi foto kegiatan desa.</p></div>
                             </a>
                             <a href="/admin/daftar-berita" class="card feature-card">
-                                <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'news' }) %></span>
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'news' }) %></span>
                                 <div><h3>Daftar Berita (<%= daftarBerita.length %>)</h3><p>Edit atau hapus berita yang telah terbit.</p></div>
                             </a>
                         </div>
@@ -209,7 +209,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                     <div class="dash-grid">
                         <section class="card">
                             <div class="card-header">
-                                <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'document' }) %></span> Pengajuan Surat Terbaru</h2>
+                                <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'document' }) %></span> Pengajuan Surat Terbaru</h2>
                                 <a href="/admin/surat-pengantar" class="link-arrow">Kelola semua <span aria-hidden="true">→</span></a>
                             </div>
                             <% if (daftarSurat.length > 0) { %>
@@ -236,7 +236,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
 
                         <section class="card">
                             <div class="card-header">
-                                <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'inbox' }) %></span> Laporan Warga Terbaru</h2>
+                                <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'inbox' }) %></span> Laporan Warga Terbaru</h2>
                                 <a href="/admin/laporan-warga" class="link-arrow">Lihat semua <span aria-hidden="true">→</span></a>
                             </div>
                             <% if (daftarLaporan.length > 0) { %>
@@ -262,7 +262,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                 <section class="card admin-section pop-card">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'chart' }) %></span> Grafik &amp; Hitung Kependudukan Otomatis</h2>
+                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'chart' }) %></span> Grafik &amp; Hitung Kependudukan Otomatis</h2>
                             <p class="card-subtitle">Ubah angka pada tabel di bawah — total jiwa, rasio, dan seluruh grafik dihitung otomatis secara langsung.</p>
                         </div>
                         <span class="badge badge-primary">Otomatis &amp; Real-time</span>
@@ -348,7 +348,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                 <p>Ketik perubahan angka di bawah untuk menghitung ulang grafik secara otomatis, lalu klik <strong>Simpan Data</strong>.</p>
                             </div>
                             <button type="submit" class="btn btn-primary btn-sm">
-                                <%- include('partials/icon', { name: 'check-circle' }) %>
+                                <%- include('../partials/icon', { name: 'check-circle' }) %>
                                 <span>Simpan Data Kependudukan</span>
                             </button>
                         </div>
@@ -442,7 +442,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         <div class="card fin-stat-card is-income">
                             <div class="fin-stat-head">
                                 <span class="fin-stat-label">Total Dana Masuk</span>
-                                <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'trend-up' }) %></span>
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'trend-up' }) %></span>
                             </div>
                             <strong class="fin-stat-value"><%= formatRp(totalDanaMasuk) %></strong>
                             <small class="fin-stat-sub"><%= countMasuk %> transaksi pemasukan</small>
@@ -451,7 +451,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         <div class="card fin-stat-card is-expense">
                             <div class="fin-stat-head">
                                 <span class="fin-stat-label">Total Dana Keluar</span>
-                                <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'trend-down' }) %></span>
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'trend-down' }) %></span>
                             </div>
                             <strong class="fin-stat-value"><%= formatRp(totalDanaKeluar) %></strong>
                             <small class="fin-stat-sub"><%= countKeluar %> transaksi pengeluaran</small>
@@ -460,7 +460,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         <div class="card fin-stat-card is-balance">
                             <div class="fin-stat-head">
                                 <span class="fin-stat-label">Saldo Kas Desa Saat Ini</span>
-                                <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'wallet' }) %></span>
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'wallet' }) %></span>
                             </div>
                             <strong class="fin-stat-value <%= saldoKasDesa < 0 ? 'is-negative' : '' %>">
                                 <%= (saldoKasDesa < 0 ? '- ' : '') + formatRp(saldoKasDesa) %>
@@ -474,7 +474,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         <div class="card-header">
                             <div>
                                 <h2 class="card-title">
-                                    <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'chart' }) %></span>
+                                    <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'chart' }) %></span>
                                     Grafik Visualisasi Dana Masuk &amp; Keluar
                                 </h2>
                                 <p class="card-subtitle">Proporsi arus kas, sumber pemasukan, dan realisasi pengeluaran berdasarkan kategori.</p>
@@ -582,7 +582,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                             <div class="card-header">
                                 <div>
                                     <h2 class="card-title">
-                                        <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'wallet' }) %></span>
+                                        <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'wallet' }) %></span>
                                         Catat Transaksi Dana
                                     </h2>
                                     <p class="card-subtitle">Tambahkan catatan dana masuk atau pengeluaran desa.</p>
@@ -596,14 +596,14 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                         <label class="fin-type-option">
                                             <input type="radio" name="tipe" value="masuk" checked>
                                             <span class="fin-type-pill is-income">
-                                                <%- include('partials/icon', { name: 'trend-up' }) %>
+                                                <%- include('../partials/icon', { name: 'trend-up' }) %>
                                                 Dana Masuk
                                             </span>
                                         </label>
                                         <label class="fin-type-option">
                                             <input type="radio" name="tipe" value="keluar">
                                             <span class="fin-type-pill is-expense">
-                                                <%- include('partials/icon', { name: 'trend-down' }) %>
+                                                <%- include('../partials/icon', { name: 'trend-down' }) %>
                                                 Dana Keluar
                                             </span>
                                         </label>
@@ -651,7 +651,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                 </div>
 
                                 <button type="submit" class="btn btn-primary btn-block">
-                                    <%- include('partials/icon', { name: 'check-circle' }) %>
+                                    <%- include('../partials/icon', { name: 'check-circle' }) %>
                                     <span>Simpan Transaksi</span>
                                 </button>
                             </form>
@@ -662,7 +662,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                             <div class="card-header">
                                 <div>
                                     <h2 class="card-title">
-                                        <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'clipboard' }) %></span>
+                                        <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'clipboard' }) %></span>
                                         Buku Kas Riwayat Dana
                                     </h2>
                                     <p class="card-subtitle">Filter dan kelola seluruh riwayat transaksi dana masuk &amp; keluar.</p>
@@ -709,7 +709,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                                     <td data-label="Aksi" style="text-align: right;">
                                                         <form action="/admin/keuangan/<%= item.id %>/hapus" method="POST" data-confirm-title="Hapus Catatan Transaksi?" data-confirm="Apakah Anda yakin ingin menghapus catatan transaksi &quot;<%= item.kategori %>&quot; sebesar <%= formatRp(item.nominal) %>?" style="margin: 0;">
                                                             <button type="submit" class="btn btn-danger-soft btn-sm" aria-label="Hapus transaksi">
-                                                                <%- include('partials/icon', { name: 'trash' }) %>
+                                                                <%- include('../partials/icon', { name: 'trash' }) %>
                                                             </button>
                                                         </form>
                                                     </td>
@@ -720,7 +720,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                 </div>
                             <% } else { %>
                                 <div class="empty-state">
-                                    <span class="icon-box"><%- include('partials/icon', { name: 'wallet' }) %></span>
+                                    <span class="icon-box"><%- include('../partials/icon', { name: 'wallet' }) %></span>
                                     <h3>Belum ada catatan dana</h3>
                                     <p>Gunakan formulir di sebelah kiri untuk mencatat pemasukan atau pengeluaran dana desa pertama Anda.</p>
                                 </div>
@@ -753,28 +753,28 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                     <!-- 4 Kartu Metrik Bantuan Sosial -->
                     <div class="pop-summary-grid mb-0">
                         <div class="card stat-card">
-                            <span class="icon-box"><%- include('partials/icon', { name: 'heart' }) %></span>
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'heart' }) %></span>
                             <div>
                                 <strong><%= totalBantuanCount.toLocaleString('id-ID') %> Warga</strong>
                                 <span>Total Penerima Terdata</span>
                             </div>
                         </div>
                         <div class="card stat-card">
-                            <span class="icon-box icon-box-success"><%- include('partials/icon', { name: 'check-circle' }) %></span>
+                            <span class="icon-box icon-box-success"><%- include('../partials/icon', { name: 'check-circle' }) %></span>
                             <div>
                                 <strong><%= bantuanTersalurkan.toLocaleString('id-ID') %> Warga</strong>
                                 <span>Sudah Tersalurkan (<%= pctSalurNum.toFixed(0) %>%)</span>
                             </div>
                         </div>
                         <div class="card stat-card">
-                            <span class="icon-box icon-box-accent"><%- include('partials/icon', { name: 'alert-circle' }) %></span>
+                            <span class="icon-box icon-box-accent"><%- include('../partials/icon', { name: 'alert-circle' }) %></span>
                             <div>
                                 <strong><%= bantuanMenunggu.toLocaleString('id-ID') %> Warga</strong>
                                 <span>Belum Tersalurkan</span>
                             </div>
                         </div>
                         <div class="card stat-card">
-                            <span class="icon-box"><%- include('partials/icon', { name: 'wallet' }) %></span>
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'wallet' }) %></span>
                             <div>
                                 <strong><%= formatRp(totalNilaiBantuan) %></strong>
                                 <span>Total Nilai Bantuan</span>
@@ -787,7 +787,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         <div class="card-header">
                             <div>
                                 <h2 class="card-title">
-                                    <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'chart' }) %></span>
+                                    <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'chart' }) %></span>
                                     Grafik Distribusi Warga Penerima Bantuan
                                 </h2>
                                 <p class="card-subtitle">Proporsi realisasi penyaluran, kategori kerentanan warga, dan sebaran wilayah dusun.</p>
@@ -889,7 +889,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                             <div class="card-header">
                                 <div>
                                     <h2 class="card-title">
-                                        <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'heart' }) %></span>
+                                        <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'heart' }) %></span>
                                         Tambah Warga Penerima
                                     </h2>
                                     <p class="card-subtitle">Daftarkan warga yang membutuhkan bantuan desa.</p>
@@ -966,7 +966,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                 </div>
 
                                 <button type="submit" class="btn btn-primary btn-block">
-                                    <%- include('partials/icon', { name: 'check-circle' }) %>
+                                    <%- include('../partials/icon', { name: 'check-circle' }) %>
                                     <span>Simpan Data Penerima</span>
                                 </button>
                             </form>
@@ -977,7 +977,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                             <div class="card-header">
                                 <div>
                                     <h2 class="card-title">
-                                        <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'users' }) %></span>
+                                        <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'users' }) %></span>
                                         Daftar Warga Penerima Bantuan
                                     </h2>
                                     <p class="card-subtitle">Pantau dan perbarui status penyaluran bantuan kepada warga.</p>
@@ -1035,13 +1035,13 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                                             <form action="/admin/bantuan/<%= item.id %>/status" method="POST" style="margin: 0;">
                                                                 <input type="hidden" name="status" value="<%= isSalur ? 'Belum Tersalurkan' : 'Tersalurkan' %>">
                                                                 <button type="submit" class="btn <%= isSalur ? 'btn-outline' : 'btn-primary' %> btn-sm">
-                                                                    <% if (!isSalur) { %><%- include('partials/icon', { name: 'check-circle' }) %><% } %>
+                                                                    <% if (!isSalur) { %><%- include('../partials/icon', { name: 'check-circle' }) %><% } %>
                                                                     <span><%= isSalur ? 'Batalkan' : 'Salurkan' %></span>
                                                                 </button>
                                                             </form>
                                                             <form action="/admin/bantuan/<%= item.id %>/hapus" method="POST" data-confirm-title="Hapus Data Penerima Bantuan?" data-confirm="Apakah Anda yakin ingin menghapus data penerima bantuan atas nama &quot;<%= item.nama %>&quot; (<%= item.jenis_bantuan %>)?" style="margin: 0;">
                                                                 <button type="submit" class="btn btn-danger-soft btn-sm" aria-label="Hapus penerima">
-                                                                    <%- include('partials/icon', { name: 'trash' }) %>
+                                                                    <%- include('../partials/icon', { name: 'trash' }) %>
                                                                 </button>
                                                             </form>
                                                         </div>
@@ -1053,7 +1053,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                 </div>
                             <% } else { %>
                                 <div class="empty-state">
-                                    <span class="icon-box"><%- include('partials/icon', { name: 'heart' }) %></span>
+                                    <span class="icon-box"><%- include('../partials/icon', { name: 'heart' }) %></span>
                                     <h3>Belum ada data warga penerima bantuan</h3>
                                     <p>Silakan tambahkan data warga yang membutuhkan bantuan menggunakan formulir di sebelah kiri.</p>
                                 </div>
@@ -1071,28 +1071,28 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                     <!-- Ringkasan 4 Kartu Metrik Kesehatan -->
                     <div class="pop-summary-grid">
                         <div class="card stat-card">
-                            <span class="icon-box"><%- include('partials/icon', { name: 'health' }) %></span>
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'health' }) %></span>
                             <div>
                                 <strong><%= totalKesehatan %> Layanan</strong>
                                 <span>Total Program Terdaftar</span>
                             </div>
                         </div>
                         <div class="card stat-card">
-                            <span class="icon-box icon-box-success"><%- include('partials/icon', { name: 'check-circle' }) %></span>
+                            <span class="icon-box icon-box-success"><%- include('../partials/icon', { name: 'check-circle' }) %></span>
                             <div>
                                 <strong><%= kesehatanAktif %> Aktif</strong>
                                 <span>Tampil di Halaman Warga</span>
                             </div>
                         </div>
                         <div class="card stat-card">
-                            <span class="icon-box icon-box-accent"><%- include('partials/icon', { name: 'alert-circle' }) %></span>
+                            <span class="icon-box icon-box-accent"><%- include('../partials/icon', { name: 'alert-circle' }) %></span>
                             <div>
                                 <strong><%= kesehatanNonaktif %> Nonaktif</strong>
                                 <span>Disembunyikan Sementara</span>
                             </div>
                         </div>
                         <div class="card stat-card">
-                            <span class="icon-box"><%- include('partials/icon', { name: 'clipboard' }) %></span>
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'clipboard' }) %></span>
                             <div>
                                 <strong><%= kategoriKesehatanSet.size %> Kategori</strong>
                                 <span>Jenis Layanan Kesehatan</span>
@@ -1107,7 +1107,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                             <div class="card-header">
                                 <div>
                                     <h2 class="card-title">
-                                        <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'health' }) %></span>
+                                        <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'health' }) %></span>
                                         Tambah Layanan Kesehatan
                                     </h2>
                                     <p class="card-subtitle">Data berstatus Aktif otomatis tampil di halaman Layanan Kesehatan warga.</p>
@@ -1176,7 +1176,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                             <div class="card-header">
                                 <div>
                                     <h2 class="card-title">
-                                        <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'clipboard' }) %></span>
+                                        <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'clipboard' }) %></span>
                                         Daftar Layanan Kesehatan Desa
                                     </h2>
                                     <p class="card-subtitle">Kelola jadwal, status tayang, dan informasi petugas kesehatan desa.</p>
@@ -1243,7 +1243,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                                             </form>
                                                             <form action="/admin/kesehatan/<%= item.id %>/hapus" method="POST" data-confirm-title="Hapus Layanan Kesehatan?" data-confirm="Apakah Anda yakin ingin menghapus layanan kesehatan &quot;<%= item.nama_layanan %>&quot;?" style="margin: 0;">
                                                                 <button type="submit" class="btn btn-danger-soft btn-sm" aria-label="Hapus layanan kesehatan">
-                                                                    <%- include('partials/icon', { name: 'trash' }) %>
+                                                                    <%- include('../partials/icon', { name: 'trash' }) %>
                                                                 </button>
                                                             </form>
                                                         </div>
@@ -1255,7 +1255,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                 </div>
                             <% } else { %>
                                 <div class="empty-state">
-                                    <span class="icon-box"><%- include('partials/icon', { name: 'health' }) %></span>
+                                    <span class="icon-box"><%- include('../partials/icon', { name: 'health' }) %></span>
                                     <h3>Belum ada data layanan kesehatan</h3>
                                     <p>Tambahkan jadwal Posyandu, imunisasi, atau layanan ambulans menggunakan formulir di sebelah kiri.</p>
                                 </div>
@@ -1278,13 +1278,13 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         <div class="card-header">
                             <div>
                                 <h2 class="card-title">
-                                    <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'megaphone' }) %></span>
+                                    <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'megaphone' }) %></span>
                                     Tulis Berita &amp; Pengumuman
                                 </h2>
                                 <p class="card-subtitle">Lengkapi detail berita di bawah. Pratinjau di sebelah kanan menyesuaikan otomatis.</p>
                             </div>
                             <a href="/admin/daftar-berita" class="btn btn-outline btn-sm">
-                                <%- include('partials/icon', { name: 'news' }) %>
+                                <%- include('../partials/icon', { name: 'news' }) %>
                                 <span>Daftar Berita (<%= daftarBerita.length %>)</span>
                             </a>
                         </div>
@@ -1315,7 +1315,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                 <label for="berita-foto" class="upload-dropzone" id="berita-dropzone">
                                     <input id="berita-foto" type="file" name="fotoBerita" accept="image/*" class="visually-hidden">
                                     <div class="upload-dropzone-empty" id="dropzone-empty">
-                                        <span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'upload' }) %></span>
+                                        <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'upload' }) %></span>
                                         <div>
                                             <strong>Klik untuk memilih foto</strong> atau tarik gambar ke area ini
                                             <small>Format JPG, PNG, atau WebP (rasio ideal 16:10)</small>
@@ -1333,13 +1333,13 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
 
                             <div class="publish-footer">
                                 <div class="publish-meta-note">
-                                    <%- include('partials/icon', { name: 'calendar' }) %>
+                                    <%- include('../partials/icon', { name: 'calendar' }) %>
                                     <span>Terbit: <strong><%= tanggalHariIni %></strong></span>
                                 </div>
                                 <div class="form-actions mt-0">
                                     <a href="/admin/daftar-berita" class="btn btn-outline btn-sm">Batal</a>
                                     <button type="submit" class="btn btn-primary btn-sm">
-                                        <%- include('partials/icon', { name: 'check-circle' }) %>
+                                        <%- include('../partials/icon', { name: 'check-circle' }) %>
                                         <span>Terbitkan Sekarang</span>
                                     </button>
                                 </div>
@@ -1359,11 +1359,11 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                 <div class="news-card-image">
                                     <img id="preview-news-img" src="" alt="Pratinjau Foto Berita" hidden>
                                     <div class="news-card-placeholder" id="preview-news-placeholder">
-                                        <%- include('partials/icon', { name: 'news' }) %>
+                                        <%- include('../partials/icon', { name: 'news' }) %>
                                     </div>
                                 </div>
                                 <div class="news-card-body">
-                                    <span class="meta-date"><%- include('partials/icon', { name: 'calendar' }) %><%= tanggalHariIni %></span>
+                                    <span class="meta-date"><%- include('../partials/icon', { name: 'calendar' }) %><%= tanggalHariIni %></span>
                                     <h3 id="preview-news-title">Judul berita akan tampil di sini...</h3>
                                     <p class="news-summary" id="preview-news-summary">Tuliskan isi berita pada formulir di samping untuk melihat pratinjau ringkasan berita secara langsung.</p>
                                     <span class="read-more">Baca selengkapnya <span aria-hidden="true">↓</span></span>
@@ -1377,7 +1377,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                 <section class="card admin-section">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'inbox' }) %></span> Daftar Laporan &amp; Aspirasi Warga</h2>
+                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'inbox' }) %></span> Daftar Laporan &amp; Aspirasi Warga</h2>
                             <p class="card-subtitle">Seluruh masukan, saran, dan pengaduan yang dikirim warga melalui portal.</p>
                         </div>
                         <span class="badge"><%= daftarLaporan.length %> laporan</span>
@@ -1402,7 +1402,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         </div>
                     <% } else { %>
                         <div class="empty-state">
-                            <span class="icon-box"><%- include('partials/icon', { name: 'inbox' }) %></span>
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'inbox' }) %></span>
                             <h3>Belum ada laporan</h3>
                             <p>Laporan dan aspirasi yang dikirim oleh warga akan muncul di halaman ini.</p>
                         </div>
@@ -1416,7 +1416,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                 <section class="card admin-section">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'document' }) %></span> Daftar Pengajuan Surat Pengantar</h2>
+                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'document' }) %></span> Daftar Pengajuan Surat Pengantar</h2>
                             <p class="card-subtitle">Konfirmasi, tolak, atau hapus riwayat pengajuan surat dari warga.</p>
                         </div>
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -1424,7 +1424,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                             <% if (suratSelesai > 0) { %>
                                 <form action="/admin/surat-pengantar/hapus-selesai" method="POST" data-confirm-title="Bersihkan Riwayat Surat?" data-confirm="Apakah Anda yakin ingin menghapus seluruh (<%= suratSelesai %>) riwayat surat yang sudah Disetujui maupun Ditolak?" style="margin: 0;">
                                     <button type="submit" class="btn btn-danger-soft btn-sm">
-                                        <%- include('partials/icon', { name: 'trash' }) %>
+                                        <%- include('../partials/icon', { name: 'trash' }) %>
                                         <span>Bersihkan Riwayat Selesai (<%= suratSelesai %>)</span>
                                     </button>
                                 </form>
@@ -1457,7 +1457,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                         <div class="item-actions">
                                             <form action="/admin/surat-pengantar/<%= surat.id %>/status" method="POST">
                                                 <input type="hidden" name="action" value="konfirmasi">
-                                                <button type="submit" class="btn btn-primary btn-sm"><%- include('partials/icon', { name: 'check-circle' }) %> Konfirmasi</button>
+                                                <button type="submit" class="btn btn-primary btn-sm"><%- include('../partials/icon', { name: 'check-circle' }) %> Konfirmasi</button>
                                             </form>
                                             <form action="/admin/surat-pengantar/<%= surat.id %>/status" method="POST" class="reject-form">
                                                 <input type="hidden" name="action" value="tolak">
@@ -1470,7 +1470,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                         <div class="item-actions">
                                             <form action="/admin/surat-pengantar/<%= surat.id %>/hapus" method="POST" data-confirm-title="Hapus Riwayat Surat?" data-confirm="Apakah Anda yakin ingin menghapus riwayat pengajuan surat <%= surat.keperluan %> dari <%= surat.nama %>?">
                                                 <button type="submit" class="btn btn-danger-soft btn-sm">
-                                                    <%- include('partials/icon', { name: 'trash' }) %>
+                                                    <%- include('../partials/icon', { name: 'trash' }) %>
                                                     <span>Hapus Riwayat</span>
                                                 </button>
                                             </form>
@@ -1481,7 +1481,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         </div>
                     <% } else { %>
                         <div class="empty-state">
-                            <span class="icon-box"><%- include('partials/icon', { name: 'document' }) %></span>
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'document' }) %></span>
                             <h3>Belum ada pengajuan surat</h3>
                             <p>Permohonan surat pengantar dari warga akan tampil di halaman ini.</p>
                         </div>
@@ -1492,7 +1492,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                 <section class="card admin-section">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'image' }) %></span> Kelola Galeri Kegiatan</h2>
+                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'image' }) %></span> Kelola Galeri Kegiatan</h2>
                             <p class="card-subtitle">Tambahkan hingga 10 foto untuk satu kegiatan. Foto akan tampil di halaman galeri publik.</p>
                         </div>
                         <a class="link-arrow" href="/galeri">Lihat galeri publik <span aria-hidden="true">→</span></a>
@@ -1512,7 +1512,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                 <input id="gallery-photos" type="file" name="fotoGaleri" accept="image/jpeg,image/png,image/webp" multiple required>
                                 <small class="form-hint">Maksimal 10 foto, masing-masing maksimal 3 MB (JPEG, PNG, WebP).</small>
                             </div>
-                            <button type="submit" class="btn btn-primary btn-block"><%- include('partials/icon', { name: 'upload' }) %> Simpan Dokumentasi</button>
+                            <button type="submit" class="btn btn-primary btn-block"><%- include('../partials/icon', { name: 'upload' }) %> Simpan Dokumentasi</button>
                             <p class="gallery-upload-status" aria-live="polite"></p>
                         </form>
 
@@ -1527,14 +1527,14 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                                 <span><%= item.tanggal %></span>
                                             </div>
                                             <form action="/admin/hapus-galeri/<%= item.id %>" method="POST" data-confirm-title="Hapus Dokumentasi Galeri?" data-confirm="Apakah Anda yakin ingin menghapus foto dokumentasi &quot;<%= item.judul %>&quot; dari galeri desa?">
-                                                <button type="submit" class="btn btn-danger-soft btn-sm btn-block"><%- include('partials/icon', { name: 'trash' }) %> Hapus</button>
+                                                <button type="submit" class="btn btn-danger-soft btn-sm btn-block"><%- include('../partials/icon', { name: 'trash' }) %> Hapus</button>
                                             </form>
                                         </article>
                                     <% }); %>
                                 </div>
                             <% } else { %>
                                 <div class="empty-state">
-                                    <span class="icon-box"><%- include('partials/icon', { name: 'image' }) %></span>
+                                    <span class="icon-box"><%- include('../partials/icon', { name: 'image' }) %></span>
                                     <p>Belum ada dokumentasi yang disimpan.</p>
                                 </div>
                             <% } %>
@@ -1546,22 +1546,22 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                 <section class="card admin-section">
                     <div class="card-header">
                         <div>
-                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'news' }) %></span> Berita Desa Saat Ini</h2>
+                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'news' }) %></span> Berita Desa Saat Ini</h2>
                             <p class="card-subtitle">Kelola seluruh berita yang telah dipublikasikan.</p>
                         </div>
-                        <a href="/admin/terbitkan-berita" class="btn btn-primary btn-sm"><%- include('partials/icon', { name: 'megaphone' }) %> Tambah Berita Baru</a>
+                        <a href="/admin/terbitkan-berita" class="btn btn-primary btn-sm"><%- include('../partials/icon', { name: 'megaphone' }) %> Tambah Berita Baru</a>
                     </div>
                     <% if (daftarBerita.length) { %>
                         <div class="admin-news-grid">
                             <% daftarBerita.forEach(function(b) { %>
                                 <article class="admin-news-item">
-                                    <span class="meta-date"><%- include('partials/icon', { name: 'calendar' }) %><%= b.tanggal %></span>
+                                    <span class="meta-date"><%- include('../partials/icon', { name: 'calendar' }) %><%= b.tanggal %></span>
                                     <h4><%= b.judul %></h4>
                                     <p><%= (b.ringkasan || '').length > 130 ? b.ringkasan.substring(0, 130) + '…' : b.ringkasan %></p>
                                     <div class="item-actions">
-                                        <a href="/admin/edit-berita/<%= b.id %>" class="btn btn-outline btn-sm"><%- include('partials/icon', { name: 'edit' }) %> Edit</a>
+                                        <a href="/admin/edit-berita/<%= b.id %>" class="btn btn-outline btn-sm"><%- include('../partials/icon', { name: 'edit' }) %> Edit</a>
                                         <form action="/admin/hapus-berita/<%= b.id %>" method="POST" data-confirm-title="Hapus Berita Desa?" data-confirm="Apakah Anda yakin ingin menghapus berita &quot;<%= b.judul %>&quot; secara permanen?">
-                                            <button type="submit" class="btn btn-danger-soft btn-sm"><%- include('partials/icon', { name: 'trash' }) %> Hapus</button>
+                                            <button type="submit" class="btn btn-danger-soft btn-sm"><%- include('../partials/icon', { name: 'trash' }) %> Hapus</button>
                                         </form>
                                     </div>
                                 </article>
@@ -1569,7 +1569,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         </div>
                     <% } else { %>
                         <div class="empty-state">
-                            <span class="icon-box"><%- include('partials/icon', { name: 'news' }) %></span>
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'news' }) %></span>
                             <h3>Belum ada berita</h3>
                             <p>Silakan terbitkan berita pertama untuk warga desa.</p>
                             <a href="/admin/terbitkan-berita" class="btn btn-primary">Terbitkan Berita</a>
@@ -1579,12 +1579,12 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
             <% } %>
         </main>
 
-        <%- include('partials/footer', { simple: true }) %>
+        <%- include('../partials/footer', { simple: true }) %>
     </div>
 </div>
 
 <% if (activeSection === 'kelola-galeri' && isVercel) { %>
-    <script src="/gallery-upload.js?v=1" defer></script>
+    <script src="/js/gallery-upload.js?v=20261207-1" defer></script>
 <% } %>
 <% if (activeSection === 'bantuan-desa') { %>
 <script>
@@ -1987,4 +1987,4 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
         startTimer();
     })();
 </script>
-<%- include('partials/end') %>
+<%- include('../partials/end') %>

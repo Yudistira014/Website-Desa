@@ -1,5 +1,5 @@
-<%- include('partials/head', { title: 'Edit Laporan', bodyClass: 'page-muted' }) %>
-<%- include('partials/navbar-dashboard') %>
+<%- include('../partials/head', { title: 'Edit Laporan', bodyClass: 'page-muted' }) %>
+<%- include('../partials/navbar-dashboard') %>
 
 <% const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto; %>
 
@@ -11,7 +11,7 @@
                 <h1>Edit Laporan</h1>
                 <p>Perbarui detail laporan atau aspirasi yang sudah Anda kirim.</p>
             </div>
-            <a href="/user" class="btn btn-outline"><%- include('partials/icon', { name: 'arrow-left' }) %> Kembali</a>
+            <a href="/user" class="btn btn-outline"><%- include('../partials/icon', { name: 'arrow-left' }) %> Kembali</a>
         </div>
     </header>
 
@@ -51,5 +51,5 @@
     </div>
 </main>
 
-<%- include('partials/footer', { simple: true }) %>
-<%- include('partials/end') %>
+<%- include('../partials/footer', { simple: true }) %>
+<%- include('../partials/end') %>

@@ -1,10 +1,10 @@
-<%- include('partials/head', { title: 'Galeri Kegiatan' }) %>
-<%- include('partials/navbar', { active: 'galeri' }) %>
+<%- include('../partials/head', { title: 'Galeri Kegiatan' }) %>
+<%- include('../partials/navbar', { active: 'galeri' }) %>
 
 <% const imgSrc = foto => /^https?:\/\//i.test(foto) ? foto : '/' + foto; %>
 
 <main id="konten">
-    <%- include('partials/page-header', {
+    <%- include('../partials/page-header', {
         heading: 'Galeri Kegiatan',
         lead: 'Dokumentasi kegiatan, program, dan kebersamaan masyarakat ' + desa.nama + '.',
         crumbs: [{ label: 'Galeri' }]
@@ -20,7 +20,7 @@
                                 <img src="<%= imgSrc(item.foto) %>" alt="<%= item.judul %>" loading="lazy" decoding="async">
                             </a>
                             <div class="gallery-card-body">
-                                <span class="meta-date"><%- include('partials/icon', { name: 'calendar' }) %><%= item.tanggal %></span>
+                                <span class="meta-date"><%- include('../partials/icon', { name: 'calendar' }) %><%= item.tanggal %></span>
                                 <h2><%= item.judul %></h2>
                                 <% if (item.deskripsi) { %>
                                     <p><%= item.deskripsi %></p>
@@ -33,13 +33,13 @@
                 <% if (totalPages > 1) { %>
                     <nav class="pagination" aria-label="Navigasi halaman galeri">
                         <% if (currentPage > 1) { %>
-                            <a class="btn btn-outline btn-sm" href="/galeri?page=<%= currentPage - 1 %>"><%- include('partials/icon', { name: 'arrow-left' }) %> Sebelumnya</a>
+                            <a class="btn btn-outline btn-sm" href="/galeri?page=<%= currentPage - 1 %>"><%- include('../partials/icon', { name: 'arrow-left' }) %> Sebelumnya</a>
                         <% } else { %>
                             <span></span>
                         <% } %>
                         <span class="pagination-info">Halaman <strong><%= currentPage %></strong> dari <%= totalPages %></span>
                         <% if (currentPage < totalPages) { %>
-                            <a class="btn btn-outline btn-sm" href="/galeri?page=<%= currentPage + 1 %>">Berikutnya <%- include('partials/icon', { name: 'arrow-right' }) %></a>
+                            <a class="btn btn-outline btn-sm" href="/galeri?page=<%= currentPage + 1 %>">Berikutnya <%- include('../partials/icon', { name: 'arrow-right' }) %></a>
                         <% } else { %>
                             <span></span>
                         <% } %>
@@ -47,7 +47,7 @@
                 <% } %>
             <% } else { %>
                 <div class="empty-state">
-                    <span class="icon-box"><%- include('partials/icon', { name: 'image' }) %></span>
+                    <span class="icon-box"><%- include('../partials/icon', { name: 'image' }) %></span>
                     <h3>Belum ada dokumentasi</h3>
                     <p>Dokumentasi kegiatan desa akan ditampilkan di halaman ini.</p>
                     <a href="/" class="btn btn-primary">Kembali ke Beranda</a>
@@ -57,5 +57,5 @@
     </section>
 </main>
 
-<%- include('partials/footer') %>
-<%- include('partials/end') %>
+<%- include('../partials/footer') %>
+<%- include('../partials/end') %>

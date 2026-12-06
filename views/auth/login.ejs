@@ -1,4 +1,4 @@
-<%- include('partials/head', { title: 'Masuk' }) %>
+<%- include('../partials/head', { title: 'Masuk' }) %>
 
 <main class="auth-page" id="konten">
     <div class="auth-card">
@@ -19,15 +19,15 @@
 
             <ul class="auth-features">
                 <li>
-                    <span class="auth-feature-icon"><%- include('partials/icon', { name: 'document' }) %></span>
+                    <span class="auth-feature-icon"><%- include('../partials/icon', { name: 'document' }) %></span>
                     <span>Layanan Administrasi Mandiri</span>
                 </li>
                 <li>
-                    <span class="auth-feature-icon"><%- include('partials/icon', { name: 'check-circle' }) %></span>
+                    <span class="auth-feature-icon"><%- include('../partials/icon', { name: 'check-circle' }) %></span>
                     <span>Pantau Status Pelaporan &amp; Surat</span>
                 </li>
                 <li>
-                    <span class="auth-feature-icon"><%- include('partials/icon', { name: 'news' }) %></span>
+                    <span class="auth-feature-icon"><%- include('../partials/icon', { name: 'news' }) %></span>
                     <span>Informasi Desa Terkini</span>
                 </li>
             </ul>
@@ -50,13 +50,13 @@
 
             <% if (typeof error !== 'undefined' && error) { %>
                 <div class="alert alert-error" role="alert">
-                    <%- include('partials/icon', { name: 'alert-circle' }) %>
+                    <%- include('../partials/icon', { name: 'alert-circle' }) %>
                     <span><%= error %></span>
                 </div>
             <% } %>
             <% if (typeof success !== 'undefined' && success) { %>
                 <div class="alert alert-success" role="status">
-                    <%- include('partials/icon', { name: 'check-circle' }) %>
+                    <%- include('../partials/icon', { name: 'check-circle' }) %>
                     <span><%= success %></span>
                 </div>
             <% } %>
@@ -65,7 +65,7 @@
                 <div class="form-group">
                     <label for="login-username">Username</label>
                     <div class="input-wrap">
-                        <%- include('partials/icon', { name: 'user', cls: 'input-icon' }) %>
+                        <%- include('../partials/icon', { name: 'user', cls: 'input-icon' }) %>
                         <input type="text" name="username" id="login-username" autocomplete="username" required placeholder="Masukkan username Anda">
                     </div>
                 </div>
@@ -73,18 +73,18 @@
                 <div class="form-group">
                     <label for="login-pwd">Kata Sandi</label>
                     <div class="input-wrap has-toggle">
-                        <%- include('partials/icon', { name: 'lock', cls: 'input-icon' }) %>
+                        <%- include('../partials/icon', { name: 'lock', cls: 'input-icon' }) %>
                         <input type="password" name="password" id="login-pwd" autocomplete="current-password" required placeholder="Masukkan kata sandi">
                         <button type="button" class="password-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false" data-toggle-password="login-pwd">
-                            <%- include('partials/icon', { name: 'eye', cls: 'icon-show' }) %>
-                            <%- include('partials/icon', { name: 'eye-off', cls: 'icon-hide' }) %>
+                            <%- include('../partials/icon', { name: 'eye', cls: 'icon-show' }) %>
+                            <%- include('../partials/icon', { name: 'eye-off', cls: 'icon-hide' }) %>
                         </button>
                     </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block auth-submit">
                     <span>Masuk</span>
-                    <%- include('partials/icon', { name: 'arrow-right' }) %>
+                    <%- include('../partials/icon', { name: 'arrow-right' }) %>
                 </button>
             </form>
 
@@ -92,7 +92,7 @@
                 <p>Belum punya akun? <a href="/register">Daftar di sini</a></p>
                 <p>
                     <a href="/" class="auth-back-link">
-                        <%- include('partials/icon', { name: 'arrow-left' }) %>
+                        <%- include('../partials/icon', { name: 'arrow-left' }) %>
                         <span>Kembali ke Beranda</span>
                     </a>
                 </p>

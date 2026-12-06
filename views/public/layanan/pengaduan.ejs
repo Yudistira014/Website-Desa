@@ -1,8 +1,8 @@
-<%- include('partials/head', { title: 'Pengaduan & Aspirasi', bodyClass: 'page-muted' }) %>
-<%- include('partials/navbar', { active: 'layanan', activeSub: '/layanan/pengaduan' }) %>
+<%- include('../../partials/head', { title: 'Pengaduan & Aspirasi', bodyClass: 'page-muted' }) %>
+<%- include('../../partials/navbar', { active: 'layanan', activeSub: '/layanan/pengaduan' }) %>
 
 <main id="konten">
-    <%- include('partials/page-header', {
+    <%- include('../../partials/page-header', {
         heading: 'Pengaduan & Aspirasi',
         lead: 'Ajukan keluhan, saran, atau permintaan informasi kepada pemerintah desa secara langsung.',
         crumbs: [{ label: 'Layanan', href: '/#layanan' }, { label: 'Pengaduan & Aspirasi' }]
@@ -13,7 +13,7 @@
             <div class="grid grid-2">
                 <article class="card">
                     <div class="card-header">
-                        <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'clipboard' }) %></span> Cara Mengajukan</h2>
+                        <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../../partials/icon', { name: 'clipboard' }) %></span> Cara Mengajukan</h2>
                     </div>
                     <ol class="list-number">
                         <li><span>Masuk dengan akun warga, lalu buka menu <strong>Dashboard</strong>.</span></li>
@@ -24,7 +24,7 @@
 
                 <article class="card">
                     <div class="card-header">
-                        <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('partials/icon', { name: 'chat' }) %></span> Contoh Laporan</h2>
+                        <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../../partials/icon', { name: 'chat' }) %></span> Contoh Laporan</h2>
                     </div>
                     <ul class="list-check">
                         <li>Kerusakan fasilitas umum</li>
@@ -41,18 +41,18 @@
                         <h3>Mulai pengaduan</h3>
                         <p>Anda masuk sebagai <strong><%= user.username %></strong>. Kirim laporan melalui dashboard Anda.</p>
                     </div>
-                    <a href="/<%= user.role %>" class="btn btn-light">Buka Dashboard <%- include('partials/icon', { name: 'arrow-right' }) %></a>
+                    <a href="/<%= user.role %>" class="btn btn-light">Buka Dashboard <%- include('../../partials/icon', { name: 'arrow-right' }) %></a>
                 <% } else { %>
                     <div>
                         <h3>Mulai pengaduan</h3>
                         <p>Silakan masuk sebagai warga terlebih dahulu agar pengaduan dapat kami proses.</p>
                     </div>
-                    <a href="/login" class="btn btn-light">Masuk Sekarang <%- include('partials/icon', { name: 'arrow-right' }) %></a>
+                    <a href="/login" class="btn btn-light">Masuk Sekarang <%- include('../../partials/icon', { name: 'arrow-right' }) %></a>
                 <% } %>
             </div>
         </div>
     </section>
 </main>
 
-<%- include('partials/footer') %>
-<%- include('partials/end') %>
+<%- include('../../partials/footer') %>
+<%- include('../../partials/end') %>

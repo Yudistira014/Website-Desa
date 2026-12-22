@@ -1,6 +1,7 @@
 require('dotenv').config();
 const fs = require('fs').promises;
 const mysql = require('mysql2/promise');
+const { isPasswordHashed, hashPassword } = require('../src/middlewares/auth');
 
 (async () => {
   try {
@@ -14,7 +15,15 @@ const mysql = require('mysql2/promise');
     });
 
     await connection.query(sql);
-    console.log('Database initialized successfully.');
+
+    const [users] = await connection.query('SELECT id, password FROM web_desa.users');
+    for (const u of users) {
+      if (u.password && !isPasswordHashed(u.password)) {
+        await connection.query('UPDATE web_desa.users SET password = ? WHERE id = ?', [hashPassword(u.password), u.id]);
+      }
+    }
+
+    console.log('Database initialized successfully (passwords hashed).');
     await connection.end();
   } catch (err) {
     console.error('Failed to initialize database:', err.message);

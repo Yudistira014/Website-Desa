@@ -1,20 +1,29 @@
 // Konfigurasi koneksi MySQL / TiDB Cloud & inisialisasi tabel otomatis
 const mysql = require('mysql2/promise');
 const { infoDesa, defaultKependudukan } = require('./desa');
+const { isPasswordHashed, hashPassword } = require('../middlewares/auth');
 
-const db = mysql.createPool({
-    host: process.env.DB_HOST || 'localhost',
+const dbHost = process.env.DB_HOST || 'localhost';
+const isLocalDb = dbHost === 'localhost' || dbHost === '127.0.0.1';
+
+const dbConfig = {
+    host: dbHost,
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'web_desa',
     port: process.env.DB_PORT ? Number(process.env.DB_PORT) : 3306,
-    ssl: {
-        rejectUnauthorized: true
-    },
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
-});
+};
+
+if (!isLocalDb) {
+    dbConfig.ssl = {
+        rejectUnauthorized: true
+    };
+}
+
+const db = mysql.createPool(dbConfig);
 
 async function ensureKependudukanTable(conn = db) {
     await conn.query(`
@@ -192,6 +201,21 @@ async function verifyDatabaseConnection() {
                 role VARCHAR(50)
             )
         `);
+        const [[{ totalUsers }]] = await connection.query('SELECT COUNT(*) AS totalUsers FROM users');
+        if (Number(totalUsers) === 0) {
+            await connection.query(
+                'INSERT INTO users (username, password, role) VALUES (?, ?, ?)',
+                ['admin', hashPassword('admin'), 'admin']
+            );
+        } else {
+            // Migrasi otomatis: hash password lama yang masih plaintext
+            const [allUsers] = await connection.query('SELECT id, password FROM users');
+            for (const u of allUsers) {
+                if (u.password && !isPasswordHashed(u.password)) {
+                    await connection.query('UPDATE users SET password = ? WHERE id = ?', [hashPassword(u.password), u.id]);
+                }
+            }
+        }
 
         await ensureDefaultKependudukan(connection);
         await ensureKeuanganTable(connection);
@@ -202,7 +226,7 @@ async function verifyDatabaseConnection() {
         connection.release();
         console.log(`Database MySQL terhubung: ${process.env.DB_NAME || 'web_desa'}`);
     } catch (err) {
-        console.error('Gagal terhubung ke database MySQL:', err.message);
+        console.error('Gagal terhubung ke database MySQL:', err.code || err.message);
     }
 }
 

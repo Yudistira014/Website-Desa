@@ -6,6 +6,31 @@ const sessionSecret = process.env.SESSION_SECRET || 'secret-desa';
 const AUTH_COOKIE_NAME = 'desa_auth';
 const AUTH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 hari
 
+function isPasswordHashed(stored) {
+    return typeof stored === 'string' && stored.startsWith('scrypt$') && stored.split('$').length === 3;
+}
+
+function hashPassword(password) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+    return `scrypt$${salt}$${derived}`;
+}
+
+function verifyPassword(password, stored) {
+    if (typeof password !== 'string' || typeof stored !== 'string' || !stored) return false;
+    if (isPasswordHashed(stored)) {
+        const [, salt, keyHex] = stored.split('$');
+        const derivedBuf = crypto.scryptSync(password, salt, 64);
+        const keyBuf = Buffer.from(keyHex, 'hex');
+        if (derivedBuf.length !== keyBuf.length) return false;
+        return crypto.timingSafeEqual(derivedBuf, keyBuf);
+    }
+    // Kompatibilitas sementara untuk password lama sebelum di-hash
+    const a = Buffer.from(password);
+    const b = Buffer.from(stored);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 function parseCookies(cookieHeader) {
     const list = {};
     if (!cookieHeader) return list;
@@ -112,5 +137,8 @@ module.exports = {
     setAuthCookie,
     clearAuthCookie,
     cekAdmin,
-    cekUser
+    cekUser,
+    isPasswordHashed,
+    hashPassword,
+    verifyPassword
 };

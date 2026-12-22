@@ -2,7 +2,13 @@
 const express = require('express');
 const router = express.Router();
 const { db } = require('../config/database');
-const { setAuthCookie, clearAuthCookie } = require('../middlewares/auth');
+const {
+    setAuthCookie,
+    clearAuthCookie,
+    isPasswordHashed,
+    hashPassword,
+    verifyPassword
+} = require('../middlewares/auth');
 
 router.get('/login', (req, res) => {
     if (req.session.user) {
@@ -31,7 +37,8 @@ router.post('/register', async (req, res) => {
             return res.redirect('/register?error=Username sudah terdaftar!');
         }
 
-        await db.query('INSERT INTO users (username, password, role) VALUES (?, ?, ?)', [username, password, 'user']);
+        const hashedPassword = hashPassword(password);
+        await db.query('INSERT INTO users (username, password, role) VALUES (?, ?, ?)', [username, hashedPassword, 'user']);
         res.redirect('/login?success=Registrasi berhasil! Silakan masuk.');
     } catch (err) {
         res.redirect('/register?error=Terjadi kesalahan sistem.');
@@ -42,10 +49,13 @@ router.post('/login', async (req, res) => {
     const { username, password } = req.body;
 
     try {
-        const [rows] = await db.query('SELECT * FROM users WHERE username = ? AND password = ?', [username, password]);
+        const [rows] = await db.query('SELECT * FROM users WHERE username = ?', [username]);
 
-        if (rows.length > 0) {
+        if (rows.length > 0 && verifyPassword(password, rows[0].password)) {
             const user = rows[0];
+            if (!isPasswordHashed(user.password)) {
+                await db.query('UPDATE users SET password = ? WHERE id = ?', [hashPassword(password), user.id]).catch(() => {});
+            }
             const sessionUser = { username: user.username, role: user.role };
             req.session.user = sessionUser;
             setAuthCookie(res, sessionUser);

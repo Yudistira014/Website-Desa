@@ -100,7 +100,7 @@ const maskNik = nik => {
                 <div class="card-header">
                     <div>
                         <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'document' }) %></span> Riwayat Surat Pengantar</h2>
-                        <p class="card-subtitle">Pantau status pengajuan surat pengantar Anda.</p>
+                        <p class="card-subtitle">Pantau status pengajuan surat Anda secara <em>real-time</em> dan unduh PDF resmi.</p>
                     </div>
                     <span class="badge"><%= daftarSurat.length %></span>
                 </div>
@@ -109,24 +109,60 @@ const maskNik = nik => {
                         <div class="item-list">
                             <% daftarSurat.forEach(function(surat) {
                                 const status = surat.status || 'Menunggu';
+                                const regNo = '#' + String(Number(surat.id) || 1).padStart(3, '0');
+                                const domisiliSingkat = [surat.alamat, surat.rt_rw ? ('RT/RW ' + surat.rt_rw) : '', surat.dusun].filter(Boolean).join(', ') || '-';
                             %>
-                                <article class="item <%= status === 'Ditolak' ? 'is-danger' : 'is-secondary' %>">
-                                    <div class="item-head">
-                                        <span class="item-title"><%= surat.keperluan %></span>
-                                        <span class="badge <%= statusBadge(status) %>"><%= status %></span>
+                                <article class="surat-card surat-card-compact is-<%= status.toLowerCase() %>" data-user-surat-id="<%= surat.id %>">
+                                    <div class="surat-card-head">
+                                        <div class="surat-applicant-meta">
+                                            <div class="surat-applicant-title">
+                                                <strong><%= surat.keperluan %></strong>
+                                                <span class="surat-reg-pill"><%= regNo %></span>
+                                            </div>
+                                            <small><%= surat.tanggal %> · Pemohon: <strong><%= surat.nama %></strong></small>
+                                        </div>
+                                        <span class="badge <%= statusBadge(status) %>" data-surat-badge><%= status %></span>
                                     </div>
-                                    <div class="item-meta">
-                                        <span><%= surat.tanggal %></span>
-                                        <span><strong>NIK:</strong> <%= surat.nik %></span>
-                                        <span><strong>HP:</strong> <%= surat.no_hp %></span>
+
+                                    <div class="surat-info-grid is-compact">
+                                        <div class="surat-info-cell">
+                                            <span class="surat-info-label">NIK</span>
+                                            <strong class="surat-info-val is-mono"><%= surat.nik %></strong>
+                                        </div>
+                                        <div class="surat-info-cell">
+                                            <span class="surat-info-label">Domisili</span>
+                                            <strong class="surat-info-val"><%= domisiliSingkat %></strong>
+                                        </div>
                                     </div>
-                                    <p><strong>Alamat:</strong> <%= surat.alamat %></p>
-                                    <% if (surat.catatan) { %>
-                                        <p><strong>Catatan:</strong> <%= surat.catatan %></p>
+
+                                    <% if (surat.tujuan_surat) { %>
+                                        <div class="surat-purpose-box">
+                                            <div>
+                                                <span class="surat-info-label">Tujuan Penggunaan</span>
+                                                <p><%= surat.tujuan_surat %></p>
+                                            </div>
+                                        </div>
                                     <% } %>
-                                    <% if (status === 'Ditolak' && surat.alasan_penolakan) { %>
-                                        <p class="item-note-danger"><strong>Alasan penolakan:</strong> <%= surat.alasan_penolakan %></p>
-                                    <% } %>
+
+                                    <div class="surat-reject-banner" data-surat-reject <%= (status === 'Ditolak' && surat.alasan_penolakan) ? '' : 'hidden' %>>
+                                        <strong>Alasan penolakan:</strong> <span data-surat-reject-text><%= surat.alasan_penolakan || '' %></span>
+                                    </div>
+
+                                    <div class="surat-card-foot">
+                                        <span class="surat-sign-info <%= status === 'Disetujui' ? 'is-approved' : 'is-pending' %>">
+                                            <%= status === 'Disetujui' ? '✓ Surat resmi siap diunduh (sudah ber-TTD)' : (status === 'Ditolak' ? 'Permohonan ditolak' : 'Sedang diverifikasi kantor desa') %>
+                                        </span>
+                                        <div class="surat-foot-actions">
+                                            <a href="/user/surat/<%= surat.id %>" class="btn btn-primary btn-sm">
+                                                <%- include('../partials/icon', { name: 'eye' }) %>
+                                                <span>Proses &amp; PDF</span>
+                                            </a>
+                                            <a href="/surat/<%= surat.id %>/pdf?download=1" class="btn btn-outline btn-sm">
+                                                <%- include('../partials/icon', { name: 'document' }) %>
+                                                <span>Unduh PDF</span>
+                                            </a>
+                                        </div>
+                                    </div>
                                 </article>
                             <% }); %>
                         </div>
@@ -240,6 +276,48 @@ const maskNik = nik => {
             });
             if (emptyMsg) emptyMsg.hidden = visible > 0;
         });
+    })();
+
+    // Sinkronisasi real-time status pengajuan surat warga tanpa perlu refresh halaman
+    (() => {
+        const cards = document.querySelectorAll('[data-user-surat-id]');
+        if (!cards.length) return;
+
+        const badgeClass = s => s === 'Ditolak' ? 'badge-danger' : (s === 'Disetujui' ? 'badge-success' : 'badge-warning');
+
+        const pollAllSurat = async () => {
+            try {
+                const res = await fetch('/api/user/surat-status', { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!Array.isArray(data.items)) return;
+
+                data.items.forEach(item => {
+                    const card = document.querySelector(`[data-user-surat-id="${item.id}"]`);
+                    if (!card) return;
+                    const status = item.status || 'Menunggu';
+                    const badge = card.querySelector('[data-surat-badge]');
+                    const rejectP = card.querySelector('[data-surat-reject]');
+                    const rejectText = card.querySelector('[data-surat-reject-text]');
+
+                    card.className = 'surat-card surat-card-compact is-' + status.toLowerCase();
+                    if (badge) {
+                        badge.textContent = status;
+                        badge.className = 'badge ' + badgeClass(status);
+                    }
+                    if (rejectP && rejectText) {
+                        if (status === 'Ditolak' && item.alasan_penolakan) {
+                            rejectText.textContent = item.alasan_penolakan;
+                            rejectP.hidden = false;
+                        } else {
+                            rejectP.hidden = true;
+                        }
+                    }
+                });
+            } catch (e) {}
+        };
+
+        setInterval(pollAllSurat, 4000);
     })();
 </script>
 <%- include('../partials/end') %>

@@ -6,7 +6,7 @@ const infoDesa = {
     populasi: "3.500",
     wilayah: {
         deskripsi: "Desa Cendana Putih 2 terletak di dataran rendah yang subur dengan lanskap sawah, perumahan, dan area publik yang terawat.",
-        dusun: ["Dusun Karang", "Dusun Mulyo", "Dusun Makmur"]
+        dusun: ["Dusun Balisari", "Dusun Kapidi"]
     },
     visi: "Mewujudkan Desa Cendana Putih 2 yang Mandiri, Sejahtera, dan Berbudaya melalui Tata Kelola Pemerintahan yang Transparan dan Inovatif.",
     misi: [
@@ -21,20 +21,20 @@ const infoDesa = {
             icon: "📄",
             nama: "Surat Pengantar",
             slug: "surat-pengantar",
-            desc: "Layanan pembuatan pengantar SKCK, KTP, dan KK.",
+            desc: "Pengajuan Surat Keterangan Domisili, SKTM, SKU, pengantar KTP/KK, dan administrasi desa.",
             detail: {
-                headline: "Layanan Pengajuan Surat Pengantar",
-                content: "Dapatkan surat pengantar untuk kebutuhan administrasi kependudukan, SKCK, maupun keperluan resmi lainnya. Bawa dokumen pendukung saat berkunjung ke kantor desa agar proses lebih cepat.",
+                headline: "Pelayanan Surat Keterangan & Pengantar Kantor Desa",
+                content: "Ajukan berbagai surat keterangan dan surat pengantar resmi yang menjadi kewenangan Pemerintah Desa Cendana Putih 2, seperti Surat Keterangan Domisili (SKD), Surat Keterangan Tidak Mampu (SKTM), Surat Keterangan Usaha (SKU), pengantar KTP/KK, kelahiran, kematian, pindah domisili, hingga pengantar nikah.",
                 langkah: [
-                    "Siapkan KTP asli dan Kartu Keluarga.",
-                    "Datang ke kantor desa pada jam pelayanan atau isi pengajuan online.",
-                    "Petugas memverifikasi data dan mencetak surat pengantar."
+                    "Siapkan data KTP-el dan Kartu Keluarga (NIK & Nomor KK 16 digit).",
+                    "Isi formulir pengajuan surat desa secara lengkap sesuai jenis surat dan tujuan penggunaannya.",
+                    "Petugas desa memverifikasi permohonan; pantau statusnya di Dashboard Warga dan ambil surat fisik di Kantor Desa."
                 ],
                 syarat: [
-                    "Fotokopi KTP pemohon",
-                    "Fotokopi Kartu Keluarga",
-                    "Pengantar RT/RW setempat",
-                    "Keperluan surat ditulis jelas"
+                    "KTP-el asli / fotokopi pemohon",
+                    "Kartu Keluarga (KK) asli / fotokopi",
+                    "Surat pengantar dari Ketua RT / Kepala Dusun setempat",
+                    "Dokumen pendukung sesuai jenis surat (mis. foto usaha untuk SKU atau surat kelahiran bidan)"
                 ]
             }
         },
@@ -169,9 +169,8 @@ const infoDesa = {
 };
 
 const defaultKependudukan = [
-    { dusun: 'Dusun Karang', laki_laki: 620, perempuan: 605, kk: 340, balita: 95, anak_remaja: 260, dewasa: 710, lansia: 160 },
-    { dusun: 'Dusun Mulyo', laki_laki: 590, perempuan: 580, kk: 325, balita: 88, anak_remaja: 245, dewasa: 690, lansia: 147 },
-    { dusun: 'Dusun Makmur', laki_laki: 555, perempuan: 550, kk: 310, balita: 82, anak_remaja: 230, dewasa: 655, lansia: 138 }
+    { dusun: 'Dusun Balisari', laki_laki: 910, perempuan: 895, kk: 495, balita: 135, anak_remaja: 380, dewasa: 1060, lansia: 230 },
+    { dusun: 'Dusun Kapidi', laki_laki: 855, perempuan: 840, kk: 480, balita: 130, anak_remaja: 355, dewasa: 995, lansia: 215 }
 ];
 
 module.exports = {

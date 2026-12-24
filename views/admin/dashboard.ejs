@@ -62,9 +62,8 @@ const daftarSurat = suratPengantar || [];
 const suratMenunggu = daftarSurat.filter(s => (s.status || 'Menunggu') === 'Menunggu').length;
 const statusBadge = status => status === 'Ditolak' ? 'badge-danger' : (status === 'Disetujui' ? 'badge-success' : 'badge-warning');
 const dataPenduduk = (typeof kependudukan !== 'undefined' && Array.isArray(kependudukan) && kependudukan.length) ? kependudukan : [
-    { dusun: 'Dusun Karang', laki_laki: 620, perempuan: 605, kk: 340, balita: 95, anak_remaja: 260, dewasa: 710, lansia: 160 },
-    { dusun: 'Dusun Mulyo', laki_laki: 590, perempuan: 580, kk: 325, balita: 88, anak_remaja: 245, dewasa: 690, lansia: 147 },
-    { dusun: 'Dusun Makmur', laki_laki: 555, perempuan: 550, kk: 310, balita: 82, anak_remaja: 230, dewasa: 655, lansia: 138 }
+    { dusun: 'Dusun Balisari', laki_laki: 910, perempuan: 895, kk: 495, balita: 135, anak_remaja: 380, dewasa: 1060, lansia: 230 },
+    { dusun: 'Dusun Kapidi', laki_laki: 855, perempuan: 840, kk: 480, balita: 130, anak_remaja: 355, dewasa: 995, lansia: 215 }
 ];
 const totalPopulasi = dataPenduduk.reduce((acc, r) => acc + (Number(r.laki_laki) || 0) + (Number(r.perempuan) || 0), 0);
 const totalKK = dataPenduduk.reduce((acc, r) => acc + (Number(r.kk) || 0), 0);
@@ -647,7 +646,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
 
                                 <div class="form-group">
                                     <label for="fin-keterangan">Rincian / Keterangan</label>
-                                    <textarea id="fin-keterangan" name="keterangan" rows="3" required placeholder="Contoh: Pencairan tahap I pembangunan drainase Dusun Karang..."></textarea>
+                                    <textarea id="fin-keterangan" name="keterangan" rows="3" required placeholder="Contoh: Pencairan tahap I pembangunan drainase Dusun Balisari..."></textarea>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary btn-block">
@@ -1117,7 +1116,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                             <form action="/admin/kesehatan/tambah" method="POST">
                                 <div class="form-group">
                                     <label for="health-nama">Nama Layanan / Program</label>
-                                    <input id="health-nama" type="text" name="nama_layanan" required placeholder="Contoh: Posyandu Balita Dusun Makmur">
+                                    <input id="health-nama" type="text" name="nama_layanan" required placeholder="Contoh: Posyandu Balita Dusun Kapidi">
                                 </div>
 
                                 <div class="form-row">
@@ -1148,7 +1147,7 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
 
                                 <div class="form-group">
                                     <label for="health-lokasi">Lokasi / Tempat</label>
-                                    <input id="health-lokasi" type="text" name="lokasi" required placeholder="Contoh: Balai Dusun Karang / Polindes">
+                                    <input id="health-lokasi" type="text" name="lokasi" required placeholder="Contoh: Balai Dusun Balisari / Polindes">
                                 </div>
 
                                 <div class="form-row">
@@ -1411,81 +1410,214 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
             <% } else if (activeSection === 'surat-pengantar') { %>
                 <!-- HALAMAN 5: SURAT PENGANTAR -->
                 <%
-                    const suratSelesai = daftarSurat.filter(s => s.status === 'Disetujui' || s.status === 'Ditolak').length;
+                    const suratDisetujui = daftarSurat.filter(s => s.status === 'Disetujui').length;
+                    const suratDitolak = daftarSurat.filter(s => s.status === 'Ditolak').length;
+                    const suratSelesai = suratDisetujui + suratDitolak;
                 %>
-                <section class="card admin-section">
-                    <div class="card-header">
-                        <div>
-                            <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'document' }) %></span> Daftar Pengajuan Surat Pengantar</h2>
-                            <p class="card-subtitle">Konfirmasi, tolak, atau hapus riwayat pengajuan surat dari warga.</p>
+                <section class="admin-section">
+                    <!-- 4 Kartu Ringkasan Metrik Pengajuan Surat -->
+                    <div class="pop-summary-grid">
+                        <div class="card stat-card">
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'document' }) %></span>
+                            <div>
+                                <strong><%= daftarSurat.length %> Surat</strong>
+                                <span>Total Permohonan Masuk</span>
+                            </div>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            <span class="badge badge-warning"><%= suratMenunggu %> menunggu</span>
-                            <% if (suratSelesai > 0) { %>
-                                <form action="/admin/surat-pengantar/hapus-selesai" method="POST" data-confirm-title="Bersihkan Riwayat Surat?" data-confirm="Apakah Anda yakin ingin menghapus seluruh (<%= suratSelesai %>) riwayat surat yang sudah Disetujui maupun Ditolak?" style="margin: 0;">
-                                    <button type="submit" class="btn btn-danger-soft btn-sm">
-                                        <%- include('../partials/icon', { name: 'trash' }) %>
-                                        <span>Bersihkan Riwayat Selesai (<%= suratSelesai %>)</span>
-                                    </button>
-                                </form>
-                            <% } %>
+                        <div class="card stat-card">
+                            <span class="icon-box icon-box-accent"><%- include('../partials/icon', { name: 'alert-circle' }) %></span>
+                            <div>
+                                <strong><%= suratMenunggu %> Menunggu</strong>
+                                <span>Perlu Verifikasi Admin</span>
+                            </div>
+                        </div>
+                        <div class="card stat-card">
+                            <span class="icon-box icon-box-success"><%- include('../partials/icon', { name: 'check-circle' }) %></span>
+                            <div>
+                                <strong><%= suratDisetujui %> Disetujui</strong>
+                                <span>Resmi &amp; Bertanda Tangan</span>
+                            </div>
+                        </div>
+                        <div class="card stat-card">
+                            <span class="icon-box"><%- include('../partials/icon', { name: 'clipboard' }) %></span>
+                            <div>
+                                <strong><%= suratDitolak %> Ditolak</strong>
+                                <span>Belum Memenuhi Syarat</span>
+                            </div>
                         </div>
                     </div>
-                    <% if (daftarSurat.length > 0) { %>
-                        <div class="item-list">
-                            <% daftarSurat.forEach(function(surat) {
-                                const status = surat.status || 'Menunggu';
-                            %>
-                                <article class="item <%= status === 'Ditolak' ? 'is-danger' : (status === 'Disetujui' ? '' : 'is-secondary') %>">
-                                    <div class="item-head">
-                                        <span class="item-title"><%= surat.nama %> — <%= surat.keperluan %></span>
-                                        <span class="badge <%= statusBadge(status) %>"><%= status %></span>
-                                    </div>
-                                    <div class="item-meta">
-                                        <% if (surat.tanggal) { %><span><%= surat.tanggal %></span><% } %>
-                                        <span><strong>NIK:</strong> <%= surat.nik %></span>
-                                        <span><strong>HP:</strong> <%= surat.no_hp %></span>
-                                    </div>
-                                    <p><strong>Alamat:</strong> <%= surat.alamat %></p>
-                                    <% if (surat.catatan) { %>
-                                        <p><strong>Catatan:</strong> <%= surat.catatan %></p>
-                                    <% } %>
-                                    <% if (status === 'Ditolak' && surat.alasan_penolakan) { %>
-                                        <p class="item-note-danger"><strong>Alasan penolakan:</strong> <%= surat.alasan_penolakan %></p>
-                                    <% } %>
-                                    <% if (status === 'Menunggu') { %>
-                                        <div class="item-actions">
-                                            <form action="/admin/surat-pengantar/<%= surat.id %>/status" method="POST">
-                                                <input type="hidden" name="action" value="konfirmasi">
-                                                <button type="submit" class="btn btn-primary btn-sm"><%- include('../partials/icon', { name: 'check-circle' }) %> Konfirmasi</button>
-                                            </form>
-                                            <form action="/admin/surat-pengantar/<%= surat.id %>/status" method="POST" class="reject-form">
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title"><span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'document' }) %></span> Daftar Permohonan Surat Warga</h2>
+                                <p class="card-subtitle">Periksa kelengkapan data pemohon, pratinjau PDF, lalu setujui (ACC) atau tolak permohonan.</p>
+                            </div>
+                            <div class="surat-header-tools">
+                                <div class="fin-filter-tabs" role="tablist" aria-label="Filter status pengajuan surat">
+                                    <button type="button" class="fin-filter-btn is-active" data-surat-filter="all">Semua (<%= daftarSurat.length %>)</button>
+                                    <button type="button" class="fin-filter-btn" data-surat-filter="Menunggu">Menunggu (<%= suratMenunggu %>)</button>
+                                    <button type="button" class="fin-filter-btn" data-surat-filter="Disetujui">Disetujui (<%= suratDisetujui %>)</button>
+                                    <button type="button" class="fin-filter-btn" data-surat-filter="Ditolak">Ditolak (<%= suratDitolak %>)</button>
+                                </div>
+                                <% if (suratSelesai > 0) { %>
+                                    <form action="/admin/surat-pengantar/hapus-selesai" method="POST" data-confirm-title="Bersihkan Riwayat Surat?" data-confirm="Apakah Anda yakin ingin menghapus seluruh (<%= suratSelesai %>) riwayat surat yang sudah Disetujui maupun Ditolak?" style="margin: 0;">
+                                        <button type="submit" class="btn btn-danger-soft btn-sm">
+                                            <%- include('../partials/icon', { name: 'trash' }) %>
+                                            <span>Bersihkan Selesai (<%= suratSelesai %>)</span>
+                                        </button>
+                                    </form>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <% if (daftarSurat.length > 0) { %>
+                            <div class="surat-card-list">
+                                <% daftarSurat.forEach(function(surat) {
+                                    const status = surat.status || 'Menunggu';
+                                    const regNo = '#' + String(Number(surat.id) || 1).padStart(3, '0');
+                                    const initial = String(surat.nama || 'W').trim().charAt(0).toUpperCase();
+                                    const biodataRingkas = [surat.jenis_kelamin, surat.pekerjaan].filter(Boolean).join(' · ') || '-';
+                                    const domisiliLengkap = [surat.alamat, surat.rt_rw ? ('RT/RW ' + surat.rt_rw) : '', surat.dusun].filter(Boolean).join(', ') || '-';
+                                %>
+                                    <article class="surat-card is-<%= status.toLowerCase() %>" data-surat-row="<%= status %>">
+                                        <!-- Baris Atas: Pemohon, Nomor & Tanggal, Jenis Surat, Status -->
+                                        <div class="surat-card-head">
+                                            <div class="surat-applicant">
+                                                <span class="surat-avatar" aria-hidden="true"><%= initial %></span>
+                                                <div class="surat-applicant-meta">
+                                                    <div class="surat-applicant-title">
+                                                        <strong><%= surat.nama %></strong>
+                                                        <span class="surat-reg-pill"><%= regNo %></span>
+                                                    </div>
+                                                    <small>Diajukan pada <%= surat.tanggal || '-' %></small>
+                                                </div>
+                                            </div>
+                                            <div class="surat-head-badges">
+                                                <span class="surat-type-chip"><%- include('../partials/icon', { name: 'document' }) %> <%= surat.keperluan %></span>
+                                                <span class="badge <%= statusBadge(status) %>"><%= status %></span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Grid Biodata Terstruktur 3 Kolom -->
+                                        <div class="surat-info-grid">
+                                            <div class="surat-info-cell">
+                                                <span class="surat-info-label">NIK Pemohon</span>
+                                                <strong class="surat-info-val is-mono"><%= surat.nik || '-' %></strong>
+                                            </div>
+                                            <div class="surat-info-cell">
+                                                <span class="surat-info-label">Nomor Kartu Keluarga</span>
+                                                <strong class="surat-info-val is-mono"><%= surat.no_kk || '-' %></strong>
+                                            </div>
+                                            <div class="surat-info-cell">
+                                                <span class="surat-info-label">No. HP / WhatsApp</span>
+                                                <strong class="surat-info-val is-mono"><%= surat.no_hp || '-' %></strong>
+                                            </div>
+                                            <div class="surat-info-cell">
+                                                <span class="surat-info-label">Tempat, Tanggal Lahir</span>
+                                                <strong class="surat-info-val"><%= surat.ttl || '-' %></strong>
+                                            </div>
+                                            <div class="surat-info-cell">
+                                                <span class="surat-info-label">Gender &amp; Pekerjaan</span>
+                                                <strong class="surat-info-val"><%= biodataRingkas %></strong>
+                                            </div>
+                                            <div class="surat-info-cell">
+                                                <span class="surat-info-label">Domisili Wilayah Desa</span>
+                                                <strong class="surat-info-val"><%= domisiliLengkap %></strong>
+                                            </div>
+                                        </div>
+
+                                        <!-- Kotak Tujuan & Keterangan Permohonan -->
+                                        <% if (surat.tujuan_surat || surat.catatan) { %>
+                                            <div class="surat-purpose-box">
+                                                <% if (surat.tujuan_surat) { %>
+                                                    <div>
+                                                        <span class="surat-info-label">Tujuan / Keperluan Penggunaan Surat</span>
+                                                        <p><%= surat.tujuan_surat %></p>
+                                                    </div>
+                                                <% } %>
+                                                <% if (surat.catatan) { %>
+                                                    <div>
+                                                        <span class="surat-info-label">Keterangan Tambahan</span>
+                                                        <p><%= surat.catatan %></p>
+                                                    </div>
+                                                <% } %>
+                                            </div>
+                                        <% } %>
+
+                                        <!-- Baris Bawah: Info Pengesahan / Penolakan & Tombol Aksi -->
+                                        <div class="surat-card-foot">
+                                            <div class="surat-foot-status">
+                                                <% if (status === 'Disetujui') { %>
+                                                    <span class="surat-sign-info is-approved">
+                                                        <%- include('../partials/icon', { name: 'check-circle' }) %>
+                                                        <span>Disahkan &amp; otomatis ditandatangani di PDF oleh <strong><%= surat.penandatangan || desa.kepalaDesa %></strong></span>
+                                                    </span>
+                                                <% } else if (status === 'Ditolak') { %>
+                                                    <span class="surat-sign-info is-rejected">
+                                                        <%- include('../partials/icon', { name: 'alert-circle' }) %>
+                                                        <span>Ditolak: <strong><%= surat.alasan_penolakan || 'Data belum memenuhi syarat' %></strong></span>
+                                                    </span>
+                                                <% } else { %>
+                                                    <span class="surat-sign-info is-pending">
+                                                        <span>Menunggu pemeriksaan dan pengesahan perangkat desa</span>
+                                                    </span>
+                                                <% } %>
+                                            </div>
+
+                                            <div class="surat-foot-actions">
+                                                <a href="/surat/<%= surat.id %>/pdf" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+                                                    <%- include('../partials/icon', { name: 'document' }) %>
+                                                    <span><%= status === 'Disetujui' ? 'Lihat / Cetak PDF' : 'Pratinjau PDF' %></span>
+                                                </a>
+
+                                                <% if (status === 'Menunggu') { %>
+                                                    <form action="/admin/surat-pengantar/<%= surat.id %>/status" method="POST" style="margin: 0;">
+                                                        <input type="hidden" name="action" value="konfirmasi">
+                                                        <button type="submit" class="btn btn-primary btn-sm">
+                                                            <%- include('../partials/icon', { name: 'check-circle' }) %>
+                                                            <span>ACC (Otomatis TTD)</span>
+                                                        </button>
+                                                    </form>
+                                                    <button type="button" class="btn btn-danger-soft btn-sm" data-toggle-reject="reject-box-<%= surat.id %>">
+                                                        <span>Tolak</span>
+                                                    </button>
+                                                <% } else { %>
+                                                    <a href="/surat/<%= surat.id %>/pdf?download=1" class="btn btn-outline btn-sm">
+                                                        <span>Unduh .PDF</span>
+                                                    </a>
+                                                    <form action="/admin/surat-pengantar/<%= surat.id %>/hapus" method="POST" data-confirm-title="Hapus Riwayat Surat?" data-confirm="Apakah Anda yakin ingin menghapus riwayat pengajuan surat <%= surat.keperluan %> dari <%= surat.nama %>?" style="margin: 0;">
+                                                        <button type="submit" class="btn btn-danger-soft btn-sm" aria-label="Hapus riwayat surat">
+                                                            <%- include('../partials/icon', { name: 'trash' }) %>
+                                                            <span>Hapus</span>
+                                                        </button>
+                                                    </form>
+                                                <% } %>
+                                            </div>
+                                        </div>
+
+                                        <% if (status === 'Menunggu') { %>
+                                            <form action="/admin/surat-pengantar/<%= surat.id %>/status" method="POST" class="surat-reject-drawer" id="reject-box-<%= surat.id %>" hidden>
                                                 <input type="hidden" name="action" value="tolak">
                                                 <label class="visually-hidden" for="alasan-<%= surat.id %>">Alasan penolakan</label>
-                                                <textarea id="alasan-<%= surat.id %>" name="alasanPenolakan" rows="1" required placeholder="Alasan penolakan..."></textarea>
-                                                <button type="submit" class="btn btn-danger-soft btn-sm">Tolak</button>
+                                                <input type="text" id="alasan-<%= surat.id %>" name="alasanPenolakan" required placeholder="Tuliskan alasan penolakan surat (mis. NIK/KK belum sesuai atau dokumen kurang)...">
+                                                <div class="surat-reject-drawer-btns">
+                                                    <button type="button" class="btn btn-outline btn-sm" data-cancel-reject="reject-box-<%= surat.id %>">Batal</button>
+                                                    <button type="submit" class="btn btn-danger btn-sm">Konfirmasi Tolak</button>
+                                                </div>
                                             </form>
-                                        </div>
-                                    <% } else { %>
-                                        <div class="item-actions">
-                                            <form action="/admin/surat-pengantar/<%= surat.id %>/hapus" method="POST" data-confirm-title="Hapus Riwayat Surat?" data-confirm="Apakah Anda yakin ingin menghapus riwayat pengajuan surat <%= surat.keperluan %> dari <%= surat.nama %>?">
-                                                <button type="submit" class="btn btn-danger-soft btn-sm">
-                                                    <%- include('../partials/icon', { name: 'trash' }) %>
-                                                    <span>Hapus Riwayat</span>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    <% } %>
-                                </article>
-                            <% }); %>
-                        </div>
-                    <% } else { %>
-                        <div class="empty-state">
-                            <span class="icon-box"><%- include('../partials/icon', { name: 'document' }) %></span>
-                            <h3>Belum ada pengajuan surat</h3>
-                            <p>Permohonan surat pengantar dari warga akan tampil di halaman ini.</p>
-                        </div>
-                    <% } %>
+                                        <% } %>
+                                    </article>
+                                <% }); %>
+                            </div>
+                        <% } else { %>
+                            <div class="empty-state">
+                                <span class="icon-box"><%- include('../partials/icon', { name: 'document' }) %></span>
+                                <h3>Belum ada pengajuan surat</h3>
+                                <p>Permohonan surat pengantar dari warga akan tampil secara terstruktur di halaman ini.</p>
+                            </div>
+                        <% } %>
+                    </div>
                 </section>
             <% } else if (activeSection === 'kelola-galeri') { %>
                 <!-- HALAMAN 6: KELOLA GALERI -->
@@ -1772,6 +1904,44 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                 inputFoto.files = files;
                 showPhotoPreview(files[0]);
             }
+        });
+    })();
+</script>
+<% } %>
+<% if (activeSection === 'surat-pengantar') { %>
+<script>
+    (() => {
+        const filterBtns = document.querySelectorAll('[data-surat-filter]');
+        const cards = document.querySelectorAll('[data-surat-row]');
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('is-active'));
+                btn.classList.add('is-active');
+                const mode = btn.getAttribute('data-surat-filter');
+                cards.forEach(card => {
+                    const st = card.getAttribute('data-surat-row');
+                    card.hidden = (mode !== 'all' && st !== mode);
+                });
+            });
+        });
+
+        document.querySelectorAll('[data-toggle-reject]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const drawer = document.getElementById(btn.getAttribute('data-toggle-reject'));
+                if (!drawer) return;
+                drawer.hidden = !drawer.hidden;
+                if (!drawer.hidden) {
+                    const input = drawer.querySelector('input[name="alasanPenolakan"]');
+                    if (input) input.focus();
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-cancel-reject]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const drawer = document.getElementById(btn.getAttribute('data-cancel-reject'));
+                if (drawer) drawer.hidden = true;
+            });
         });
     })();
 </script>

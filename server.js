@@ -20,7 +20,7 @@ app.set('views', path.join(process.cwd(), 'views'));
 app.use(express.static(path.join(process.cwd(), 'public')));
 
 // Middleware Body Parser & Session Auth
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 app.set('trust proxy', 1);
 app.use(sessionMiddleware);
 app.use(restoreAuthMiddleware);

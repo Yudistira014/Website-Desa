@@ -7,7 +7,9 @@ const AUTH_COOKIE_NAME = 'desa_auth';
 const AUTH_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 hari
 
 function isPasswordHashed(stored) {
-    return typeof stored === 'string' && stored.startsWith('scrypt$') && stored.split('$').length === 3;
+    if (typeof stored !== 'string') return false;
+    const parts = stored.split('$');
+    return parts.length === 3 && parts[0] === 'scrypt' && parts[1].length >= 16 && parts[2].length === 128;
 }
 
 function hashPassword(password) {
@@ -17,18 +19,22 @@ function hashPassword(password) {
 }
 
 function verifyPassword(password, stored) {
-    if (typeof password !== 'string' || typeof stored !== 'string' || !stored) return false;
-    if (isPasswordHashed(stored)) {
-        const [, salt, keyHex] = stored.split('$');
-        const derivedBuf = crypto.scryptSync(password, salt, 64);
-        const keyBuf = Buffer.from(keyHex, 'hex');
-        if (derivedBuf.length !== keyBuf.length) return false;
-        return crypto.timingSafeEqual(derivedBuf, keyBuf);
+    if (typeof password !== 'string' || typeof stored !== 'string' || !password || !stored) return false;
+    try {
+        if (isPasswordHashed(stored)) {
+            const [, salt, keyHex] = stored.split('$');
+            const derivedBuf = crypto.scryptSync(password, salt, 64);
+            const keyBuf = Buffer.from(keyHex, 'hex');
+            if (derivedBuf.length !== keyBuf.length) return false;
+            return crypto.timingSafeEqual(derivedBuf, keyBuf);
+        }
+        // Kompatibilitas sementara untuk password lama sebelum di-hash
+        const a = Buffer.from(password);
+        const b = Buffer.from(stored);
+        return a.length === b.length && crypto.timingSafeEqual(a, b);
+    } catch (err) {
+        return false;
     }
-    // Kompatibilitas sementara untuk password lama sebelum di-hash
-    const a = Buffer.from(password);
-    const b = Buffer.from(stored);
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 function parseCookies(cookieHeader) {
@@ -76,18 +82,29 @@ function verifyAuthToken(token) {
     }
 }
 
-function setAuthCookie(res, user) {
+function isSecureRequest(req) {
+    if (!req) return process.env.VERCEL === '1';
+    const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+    return Boolean(req.secure || proto === 'https' || process.env.VERCEL === '1');
+}
+
+function setAuthCookie(res, user, req = null) {
     res.cookie(AUTH_COOKIE_NAME, signAuthToken(user), {
         httpOnly: true,
         sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        secure: isSecureRequest(req),
         maxAge: AUTH_MAX_AGE_MS,
         path: '/'
     });
 }
 
-function clearAuthCookie(res) {
-    res.clearCookie(AUTH_COOKIE_NAME, { path: '/' });
+function clearAuthCookie(res, req = null) {
+    res.clearCookie(AUTH_COOKIE_NAME, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: isSecureRequest(req),
+        path: '/'
+    });
 }
 
 const sessionMiddleware = session({
@@ -97,37 +114,37 @@ const sessionMiddleware = session({
     cookie: {
         httpOnly: true,
         sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        secure: 'auto',
         maxAge: AUTH_MAX_AGE_MS
     }
 });
 
 function restoreAuthMiddleware(req, res, next) {
-    if (!req.session.user) {
+    if (req.session && !req.session.user) {
         const cookies = parseCookies(req.headers.cookie);
         const restoredUser = verifyAuthToken(cookies[AUTH_COOKIE_NAME]);
         if (restoredUser) {
             req.session.user = restoredUser;
         }
     }
-    res.locals.user = req.session.user || null;
+    res.locals.user = (req.session && req.session.user) || null;
     res.set('Cache-Control', 'private, no-cache, no-store, must-revalidate');
     next();
 }
 
 function cekAdmin(req, res, next) {
-    if (req.session.user && req.session.user.role === 'admin') {
+    if (req.session && req.session.user && req.session.user.role === 'admin') {
         next();
     } else {
-        res.redirect('/login?error=Akses Khusus Admin!');
+        res.redirect('/login?error=' + encodeURIComponent('Akses Khusus Admin!'));
     }
 }
 
 function cekUser(req, res, next) {
-    if (req.session.user && (req.session.user.role === 'user' || req.session.user.role === 'admin')) {
+    if (req.session && req.session.user && (req.session.user.role === 'user' || req.session.user.role === 'admin')) {
         next();
     } else {
-        res.redirect('/login?error=Silahkan Login Terlebih Dahulu!');
+        res.redirect('/login?error=' + encodeURIComponent('Silahkan Login Terlebih Dahulu!'));
     }
 }
 

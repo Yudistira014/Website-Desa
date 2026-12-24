@@ -1,0 +1,420 @@
+<%- include('../partials/head', { title: 'Dokumen PDF & Status Surat', bodyClass: 'page-muted' }) %>
+<%- include('../partials/navbar-dashboard', { active: 'dashboard' }) %>
+
+<%
+const statusAwal = surat.status || 'Menunggu';
+const badgeCls = s => s === 'Ditolak' ? 'badge-danger' : (s === 'Disetujui' ? 'badge-success' : 'badge-warning');
+%>
+
+<style>
+.surat-live-grid {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--primary-50);
+    color: var(--primary-700);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary-600);
+    box-shadow: 0 0 0 0 rgba(19, 97, 72, 0.5);
+    animation: livePulse 1.8s infinite;
+}
+
+@keyframes livePulse {
+    0%   { box-shadow: 0 0 0 0 rgba(19, 97, 72, 0.55); }
+    70%  { box-shadow: 0 0 0 8px rgba(19, 97, 72, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(19, 97, 72, 0); }
+}
+
+.track-steps {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+}
+
+.track-step {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding-bottom: 22px;
+}
+
+.track-step:last-child {
+    padding-bottom: 0;
+}
+
+.track-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 32px;
+    bottom: 0;
+    width: 2px;
+    background: var(--line);
+}
+
+.track-step.is-done:not(:last-child)::before {
+    background: var(--primary-600);
+}
+
+.track-node {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: var(--bg);
+    border: 2px solid var(--line-strong);
+    color: var(--muted);
+    z-index: 1;
+}
+
+.track-step.is-done .track-node {
+    background: var(--primary-600);
+    border-color: var(--primary-600);
+    color: #fff;
+}
+
+.track-step.is-active .track-node {
+    background: var(--warning-bg, #fef3c7);
+    border-color: var(--accent-500, #d97706);
+    color: #9a6700;
+    animation: livePulse 1.8s infinite;
+}
+
+.track-step.is-rejected .track-node {
+    background: var(--danger-bg, #fee2e2);
+    border-color: var(--danger, #dc2626);
+    color: var(--danger, #dc2626);
+}
+
+.track-body strong {
+    display: block;
+    font-size: 0.94rem;
+    color: var(--ink);
+    line-height: 1.3;
+}
+
+.track-body p {
+    margin: 3px 0 0;
+    font-size: 0.83rem;
+    color: var(--muted);
+    line-height: 1.45;
+}
+
+.pdf-preview-frame {
+    width: 100%;
+    height: 760px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #525659;
+}
+
+.pdf-actions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.surat-meta-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 0.86rem;
+}
+
+.surat-meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.surat-meta-row span {
+    color: var(--muted);
+}
+
+.surat-meta-row strong {
+    text-align: right;
+    color: var(--ink);
+}
+
+@media (max-width: 980px) {
+    .surat-live-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .pdf-preview-frame {
+        height: 540px;
+    }
+}
+</style>
+
+<main id="konten">
+    <header class="dash-header">
+        <div class="container dash-header-inner">
+            <div>
+                <span class="eyebrow">Dokumen PDF &amp; Pelacakan Real-Time</span>
+                <h1><%= surat.keperluan %></h1>
+                <p>Nomor Registrasi: <strong><%= nomorSurat %></strong> · Pemohon: <strong><%= surat.nama %></strong></p>
+            </div>
+            <div class="pdf-actions-bar">
+                <a href="/user" class="btn btn-outline"><%- include('../partials/icon', { name: 'arrow-left' }) %> Dashboard Warga</a>
+                <a href="/surat/<%= surat.id %>/pdf?download=1" class="btn btn-primary" id="btn-download-pdf">
+                    <%- include('../partials/icon', { name: 'document' }) %>
+                    <span>Unduh PDF Resmi</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="dash-body">
+        <div class="container">
+            <% if (justCreated) { %>
+                <div class="alert alert-success" role="status" style="margin-bottom: 20px;">
+                    <%- include('../partials/icon', { name: 'check-circle' }) %>
+                    <span><strong>Formulir berhasil dikirim &amp; disusun menjadi PDF!</strong> Dokumen lengkap dengan format tanda tangan sudah siap diunduh/dicetak, dan status verifikasi kantor desa di bawah ini diperbarui secara <em>real-time</em>.</span>
+                </div>
+            <% } %>
+
+            <div class="surat-live-grid">
+                <!-- Kolom Kiri: Pelacakan Real-Time -->
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Status Proses Surat</h2>
+                            <p class="card-subtitle">Terhubung langsung dengan verifikasi perangkat desa.</p>
+                        </div>
+                        <span class="live-indicator" title="Status diperbarui otomatis tanpa refresh">
+                            <span class="live-dot"></span>
+                            <span id="live-sync-text">Real-Time</span>
+                        </span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+                        <span style="font-size: 0.85rem; color: var(--muted);">Status Saat Ini</span>
+                        <span id="live-status-badge" class="badge <%= badgeCls(statusAwal) %>"><%= statusAwal %></span>
+                    </div>
+
+                    <ol class="track-steps" id="live-steps">
+                        <li class="track-step is-done">
+                            <span class="track-node">✓</span>
+                            <div class="track-body">
+                                <strong>1. Formulir Terkirim &amp; PDF Tersusun</strong>
+                                <p>Data pemohon dan format tanda tangan resmi telah dibuat pada <%= surat.tanggal %>.</p>
+                            </div>
+                        </li>
+
+                        <li class="track-step <%= statusAwal === 'Menunggu' ? 'is-active' : 'is-done' %>" id="step-verify">
+                            <span class="track-node" id="step-verify-node"><%= statusAwal === 'Menunggu' ? '2' : '✓' %></span>
+                            <div class="track-body">
+                                <strong>2. Verifikasi Perangkat Kantor Desa</strong>
+                                <p id="step-verify-desc">
+                                    <%= statusAwal === 'Menunggu'
+                                        ? 'Sedang diperiksa oleh admin / perangkat desa. Halaman ini akan otomatis diperbarui begitu diproses.'
+                                        : 'Pemeriksaan kelengkapan administrasi oleh perangkat desa telah selesai.' %>
+                                </p>
+                            </div>
+                        </li>
+
+                        <li class="track-step <%= statusAwal === 'Disetujui' ? 'is-done' : (statusAwal === 'Ditolak' ? 'is-rejected' : '') %>" id="step-final">
+                            <span class="track-node" id="step-final-node">
+                                <%= statusAwal === 'Disetujui' ? '✓' : (statusAwal === 'Ditolak' ? '✕' : '3') %>
+                            </span>
+                            <div class="track-body">
+                                <strong id="step-final-title">
+                                    <%= statusAwal === 'Disetujui'
+                                        ? '3. Surat Disetujui & Siap Digunakan'
+                                        : statusAwal === 'Ditolak'
+                                            ? '3. Permohonan Ditolak'
+                                            : '3. Pengesahan Kepala Desa' %>
+                                </strong>
+                                <p id="step-final-desc">
+                                    <%= statusAwal === 'Disetujui'
+                                        ? 'Surat telah disetujui oleh Kantor Desa. PDF di samping sudah memuat tanda verifikasi resmi.'
+                                        : statusAwal === 'Ditolak'
+                                            ? 'Permohonan belum dapat disetujui. Periksa alasan penolakan di bawah dan ajukan ulang bila perlu.'
+                                            : 'Menunggu persetujuan akhir Kepala Desa.' %>
+                                </p>
+                            </div>
+                        </li>
+                    </ol>
+
+                    <div id="live-reject-box" class="alert alert-error" style="margin-top: 16px;" <%= (statusAwal === 'Ditolak' && surat.alasan_penolakan) ? '' : 'hidden' %>>
+                        <%- include('../partials/icon', { name: 'alert-circle' }) %>
+                        <div>
+                            <strong>Alasan Penolakan:</strong>
+                            <span id="live-reject-reason"><%= surat.alasan_penolakan || '' %></span>
+                        </div>
+                    </div>
+
+                    <div class="surat-meta-list">
+                        <div class="surat-meta-row"><span>NIK Pemohon</span><strong><%= surat.nik %></strong></div>
+                        <% if (surat.no_kk) { %>
+                            <div class="surat-meta-row"><span>Nomor KK</span><strong><%= surat.no_kk %></strong></div>
+                        <% } %>
+                        <% if (surat.dusun) { %>
+                            <div class="surat-meta-row"><span>Domisili</span><strong><%= surat.dusun %><%= surat.rt_rw ? (' · RT/RW ' + surat.rt_rw) : '' %></strong></div>
+                        <% } %>
+                        <% if (surat.tujuan_surat) { %>
+                            <div class="surat-meta-row"><span>Keperluan</span><strong><%= surat.tujuan_surat %></strong></div>
+                        <% } %>
+                    </div>
+                </section>
+
+                <!-- Kolom Kanan: Pratinjau PDF Langsung -->
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'document' }) %></span>
+                                Dokumen PDF Formulir &amp; Surat Resmi
+                            </h2>
+                            <p class="card-subtitle">Tersusun otomatis lengkap dengan kop surat desa dan kolom tanda tangan pemohon &amp; Kepala Desa.</p>
+                        </div>
+                        <div class="pdf-actions-bar">
+                            <a href="/surat/<%= surat.id %>/pdf" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Buka Tab Baru / Cetak</a>
+                            <a href="/surat/<%= surat.id %>/pdf?download=1" class="btn btn-primary btn-sm">Unduh .PDF</a>
+                        </div>
+                    </div>
+
+                    <iframe id="pdf-frame"
+                            class="pdf-preview-frame"
+                            src="/surat/<%= surat.id %>/pdf?t=<%= Date.now() %>"
+                            title="Pratinjau PDF <%= surat.keperluan %>"></iframe>
+                </section>
+            </div>
+        </div>
+    </div>
+</main>
+
+<%- include('../partials/footer', { simple: true }) %>
+
+<script>
+(() => {
+    const suratId = '<%= surat.id %>';
+    const shouldAutoDownload = <%= autoDownload ? 'true' : 'false' %>;
+    let currentStatus = '<%= statusAwal %>';
+    let currentReason = <%- JSON.stringify(surat.alasan_penolakan || '') %>;
+
+    // Bersihkan query ?baru=1&autodownload=1 dari address bar agar refresh tidak mengunduh ulang
+    if (window.history && window.history.replaceState) {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('baru');
+        cleanUrl.searchParams.delete('autodownload');
+        window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search);
+    }
+
+    // Otomatis mulai unduh file PDF begitu warga baru saja menekan tombol Kirim
+    if (shouldAutoDownload) {
+        const dlLink = document.createElement('a');
+        dlLink.href = `/surat/${suratId}/pdf?download=1`;
+        dlLink.download = '';
+        document.body.appendChild(dlLink);
+        setTimeout(() => {
+            dlLink.click();
+            dlLink.remove();
+        }, 350);
+    }
+
+    const badgeEl = document.getElementById('live-status-badge');
+    const stepVerify = document.getElementById('step-verify');
+    const stepVerifyNode = document.getElementById('step-verify-node');
+    const stepVerifyDesc = document.getElementById('step-verify-desc');
+    const stepFinal = document.getElementById('step-final');
+    const stepFinalNode = document.getElementById('step-final-node');
+    const stepFinalTitle = document.getElementById('step-final-title');
+    const stepFinalDesc = document.getElementById('step-final-desc');
+    const rejectBox = document.getElementById('live-reject-box');
+    const rejectReason = document.getElementById('live-reject-reason');
+    const pdfFrame = document.getElementById('pdf-frame');
+    const syncText = document.getElementById('live-sync-text');
+
+    const applyStatusUpdate = (status, alasan, penandatangan) => {
+        badgeEl.textContent = status;
+        badgeEl.className = 'badge ' + (status === 'Ditolak' ? 'badge-danger' : (status === 'Disetujui' ? 'badge-success' : 'badge-warning'));
+
+        if (status === 'Menunggu') {
+            stepVerify.className = 'track-step is-active';
+            stepVerifyNode.textContent = '2';
+            stepVerifyDesc.textContent = 'Sedang diperiksa oleh admin / perangkat desa. Halaman ini akan otomatis diperbarui begitu diproses.';
+
+            stepFinal.className = 'track-step';
+            stepFinalNode.textContent = '3';
+            stepFinalTitle.textContent = '3. Pengesahan Kepala Desa';
+            stepFinalDesc.textContent = 'Menunggu persetujuan akhir Kepala Desa.';
+            rejectBox.hidden = true;
+        } else if (status === 'Disetujui') {
+            stepVerify.className = 'track-step is-done';
+            stepVerifyNode.textContent = '✓';
+            stepVerifyDesc.textContent = 'Pemeriksaan kelengkapan administrasi oleh perangkat desa telah selesai.';
+
+            stepFinal.className = 'track-step is-done';
+            stepFinalNode.textContent = '✓';
+            stepFinalTitle.textContent = '3. Surat Ditandatangani & Disetujui';
+            stepFinalDesc.textContent = penandatangan
+                ? `Telah ditandatangani secara resmi oleh ${penandatangan}. PDF di samping sudah memuat tanda tangan pengesahan.`
+                : 'Surat telah disetujui oleh Kantor Desa. PDF di samping sudah memuat tanda tangan pengesahan resmi.';
+            rejectBox.hidden = true;
+        } else if (status === 'Ditolak') {
+            stepVerify.className = 'track-step is-done';
+            stepVerifyNode.textContent = '✓';
+            stepVerifyDesc.textContent = 'Pemeriksaan kelengkapan administrasi oleh perangkat desa telah selesai.';
+
+            stepFinal.className = 'track-step is-rejected';
+            stepFinalNode.textContent = '✕';
+            stepFinalTitle.textContent = '3. Permohonan Ditolak';
+            stepFinalDesc.textContent = 'Permohonan belum dapat disetujui. Periksa alasan penolakan di bawah dan ajukan ulang bila perlu.';
+
+            if (alasan) {
+                rejectReason.textContent = alasan;
+                rejectBox.hidden = false;
+            }
+        }
+
+        // Reload pratinjau PDF otomatis agar status verifikasi terbaru langsung tertera di PDF
+        if (pdfFrame) {
+            pdfFrame.src = `/surat/${suratId}/pdf?t=${Date.now()}`;
+        }
+    };
+
+    const pollStatus = async () => {
+        try {
+            const res = await fetch(`/api/surat/${suratId}/status`, { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (syncText) syncText.textContent = 'Live · Aktif';
+            if (data.status && (data.status !== currentStatus || (data.alasan_penolakan || '') !== currentReason)) {
+                currentStatus = data.status;
+                currentReason = data.alasan_penolakan || '';
+                applyStatusUpdate(currentStatus, currentReason, data.penandatangan);
+            }
+        } catch (err) {
+            if (syncText) syncText.textContent = 'Menyambung...';
+        }
+    };
+
+    setInterval(pollStatus, 3000);
+})();
+</script>
+<%- include('../partials/end') %>

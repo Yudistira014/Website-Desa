@@ -42,66 +42,139 @@
                     </article>
                 </div>
 
-                <% if (layanan.slug === 'surat-pengantar') { %>
+                <% if (layanan.slug === 'surat-pengantar') {
+                    const daftarDusun = (desa.wilayah && Array.isArray(desa.wilayah.dusun) && desa.wilayah.dusun.length)
+                        ? desa.wilayah.dusun
+                        : ['Dusun Balisari', 'Dusun Kapidi'];
+                %>
                     <article class="card card-highlight" id="form-pengajuan">
                         <div class="card-header">
                             <div>
-                                <h2 class="card-title">Form Pengajuan Surat Pengantar</h2>
-                                <p class="card-subtitle">Lengkapi data berikut. Status pengajuan dapat dipantau dari dashboard warga.</p>
+                                <h2 class="card-title">Formulir Permohonan Surat Keterangan &amp; Pengantar Desa</h2>
+                                <p class="card-subtitle">Isi data sesuai KTP dan Kartu Keluarga sebagaimana pengajuan resmi di Kantor <%= desa.nama %>. Status permohonan dapat dipantau di dashboard warga.</p>
                             </div>
                         </div>
 
                         <% if (typeof success !== 'undefined' && success) { %>
-                            <div class="alert alert-success" role="status"><%- include('../../partials/icon', { name: 'check-circle' }) %> Pengajuan surat pengantar berhasil dikirim. Kami akan memprosesnya sesegera mungkin.</div>
+                            <div class="alert alert-success" role="status"><%- include('../../partials/icon', { name: 'check-circle' }) %> Permohonan surat berhasil dikirim ke Kantor <%= desa.nama %>. Silakan pantau status verifikasi melalui Dashboard Warga.</div>
                         <% } %>
                         <% if (typeof error !== 'undefined' && error) { %>
-                            <div class="alert alert-error" role="alert"><%- include('../../partials/icon', { name: 'alert-circle' }) %> Maaf, pengajuan gagal dikirim. Silakan coba lagi.</div>
+                            <div class="alert alert-error" role="alert"><%- include('../../partials/icon', { name: 'alert-circle' }) %> Permohonan gagal dikirim. Pastikan NIK berjumlah 16 digit angka dan seluruh kolom wajib telah diisi.</div>
                         <% } %>
 
                         <% if (user) { %>
                             <form action="/layanan/<%= layanan.slug %>/ajukan" method="POST">
+                                <!-- Bagian 1: Identitas Pemohon -->
+                                <p class="eyebrow" style="margin-bottom: 12px;">1. Identitas Pemohon (Sesuai KTP &amp; KK)</p>
                                 <div class="form-row">
                                     <div class="form-group">
-                                        <label for="sp-nama">Nama Lengkap</label>
-                                        <input id="sp-nama" type="text" name="nama" value="<%= user.username %>" required>
+                                        <label for="sp-nama">Nama Lengkap Sesuai KTP</label>
+                                        <input id="sp-nama" type="text" name="nama" value="<%= user.username %>" required placeholder="Masukkan nama lengkap sesuai KTP">
                                     </div>
                                     <div class="form-group">
-                                        <label for="sp-nik">NIK</label>
-                                        <input id="sp-nik" type="text" name="nik" inputmode="numeric" required placeholder="16 digit NIK">
+                                        <label for="sp-ttl">Tempat, Tanggal Lahir</label>
+                                        <input id="sp-ttl" type="text" name="ttl" required placeholder="Contoh: Luwu Timur, 14 Mei 1998">
                                     </div>
                                 </div>
                                 <div class="form-row">
                                     <div class="form-group">
-                                        <label for="sp-keperluan">Keperluan Surat</label>
-                                        <select id="sp-keperluan" name="keperluan" required>
-                                            <option value="">Pilih keperluan</option>
-                                            <option value="SKCK">SKCK</option>
-                                            <option value="KTP">KTP</option>
-                                            <option value="KK">KK</option>
-                                            <option value="Keterangan">Surat Keterangan</option>
+                                        <label for="sp-nik">NIK (16 Digit)</label>
+                                        <input id="sp-nik" type="text" name="nik" inputmode="numeric" minlength="16" maxlength="16" pattern="[0-9]{16}" required placeholder="16 digit Nomor Induk Kependudukan">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sp-nokk">Nomor Kartu Keluarga / KK (16 Digit)</label>
+                                        <input id="sp-nokk" type="text" name="no_kk" inputmode="numeric" minlength="16" maxlength="16" pattern="[0-9]{16}" required placeholder="16 digit Nomor Kartu Keluarga">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="sp-jk">Jenis Kelamin</label>
+                                        <select id="sp-jk" name="jenis_kelamin" required>
+                                            <option value="">Pilih jenis kelamin</option>
+                                            <option value="Laki-laki">Laki-laki</option>
+                                            <option value="Perempuan">Perempuan</option>
                                         </select>
                                     </div>
                                     <div class="form-group">
-                                        <label for="sp-hp">No. HP / WhatsApp</label>
+                                        <label for="sp-pekerjaan">Pekerjaan</label>
+                                        <input id="sp-pekerjaan" type="text" name="pekerjaan" required placeholder="Contoh: Petani / Wiraswasta / Pelajar">
+                                    </div>
+                                </div>
+
+                                <!-- Bagian 2: Domisili Wilayah Desa -->
+                                <p class="eyebrow" style="margin: 8px 0 12px;">2. Domisili di <%= desa.nama %></p>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="sp-dusun">Wilayah Dusun</label>
+                                        <select id="sp-dusun" name="dusun" required>
+                                            <option value="">Pilih wilayah dusun</option>
+                                            <% daftarDusun.forEach(function(namaDusun) { %>
+                                                <option value="<%= namaDusun %>"><%= namaDusun %></option>
+                                            <% }); %>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sp-rtrw">RT / RW</label>
+                                        <input id="sp-rtrw" type="text" name="rt_rw" required placeholder="Contoh: 002 / 001">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="sp-alamat">Alamat Lengkap Tempat Tinggal</label>
+                                        <input id="sp-alamat" type="text" name="alamat" required placeholder="Nama jalan / lorong / nomor rumah">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="sp-hp">No. HP / WhatsApp Aktif</label>
                                         <input id="sp-hp" type="tel" name="noHp" required placeholder="Contoh: 0812xxxxxxxx">
                                     </div>
                                 </div>
+
+                                <!-- Bagian 3: Rincian Keperluan Surat Desa -->
+                                <p class="eyebrow" style="margin: 8px 0 12px;">3. Jenis &amp; Keperluan Surat Desa</p>
                                 <div class="form-group">
-                                    <label for="sp-alamat">Alamat Lengkap</label>
-                                    <textarea id="sp-alamat" name="alamat" rows="3" required placeholder="Tuliskan alamat tempat tinggal Anda"></textarea>
+                                    <label for="sp-keperluan">Jenis Surat yang Diajukan</label>
+                                    <select id="sp-keperluan" name="keperluan" required>
+                                        <option value="">Pilih jenis surat kantor desa</option>
+                                        <optgroup label="Surat Keterangan Desa">
+                                            <option value="Surat Keterangan Domisili (SKD)">Surat Keterangan Domisili (SKD)</option>
+                                            <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
+                                            <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
+                                            <option value="Surat Keterangan Penghasilan Orang Tua">Surat Keterangan Penghasilan Orang Tua</option>
+                                            <option value="Surat Keterangan Belum Menikah">Surat Keterangan Belum Menikah</option>
+                                        </optgroup>
+                                        <optgroup label="Administrasi Kependudukan &amp; Keluarga">
+                                            <option value="Surat Pengantar Permohonan KTP-el">Surat Pengantar Permohonan KTP-el</option>
+                                            <option value="Surat Pengantar Pembuatan / Perubahan KK">Surat Pengantar Pembuatan / Perubahan KK</option>
+                                            <option value="Surat Keterangan Kelahiran">Surat Keterangan Kelahiran</option>
+                                            <option value="Surat Keterangan Kematian">Surat Keterangan Kematian</option>
+                                            <option value="Surat Pengantar Pindah / Datang Penduduk">Surat Pengantar Pindah / Datang Penduduk</option>
+                                            <option value="Surat Pengantar Nikah (N1–N4)">Surat Pengantar Nikah (N1–N4)</option>
+                                        </optgroup>
+                                        <optgroup label="Pertanahan &amp; Kegiatan Desa">
+                                            <option value="Surat Keterangan Kepemilikan / Riwayat Tanah">Surat Keterangan Kepemilikan / Riwayat Tanah</option>
+                                            <option value="Surat Pengantar Kegiatan / Keramaian Desa">Surat Pengantar Kegiatan / Keramaian Desa</option>
+                                        </optgroup>
+                                    </select>
                                 </div>
+
                                 <div class="form-group">
-                                    <label for="sp-catatan">Catatan Tambahan <span class="optional">(opsional)</span></label>
-                                    <textarea id="sp-catatan" name="catatan" rows="3" placeholder="Tulis kebutuhan atau dokumen tambahan jika ada"></textarea>
+                                    <label for="sp-tujuan">Tujuan / Keperluan Penggunaan Surat</label>
+                                    <input id="sp-tujuan" type="text" name="tujuan_surat" required placeholder="Contoh: Persyaratan beasiswa sekolah anak / Pengajuan KUR usaha tani / Pembaruan KK">
                                 </div>
-                                <button type="submit" class="btn btn-primary btn-block">Kirim Pengajuan</button>
+
+                                <div class="form-group">
+                                    <label for="sp-catatan">Keterangan Tambahan <span class="optional">(opsional)</span></label>
+                                    <textarea id="sp-catatan" name="catatan" rows="3" placeholder="Contoh: Nama &amp; jenis usaha (untuk SKU), nomor pengantar RT, atau keterangan tambahan lainnya"></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-block">Kirim Permohonan Surat ke Kantor Desa</button>
                             </form>
                         <% } else { %>
                             <div class="callout">
                                 <span class="icon-box icon-box-sm"><%- include('../../partials/icon', { name: 'lock' }) %></span>
                                 <div>
                                     <h3>Masuk terlebih dahulu</h3>
-                                    <p>Silakan <a href="/login">masuk</a> atau <a href="/register">daftar akun</a> untuk mengajukan surat pengantar.</p>
+                                    <p>Silakan <a href="/login">masuk</a> atau <a href="/register">daftar akun</a> untuk mengajukan permohonan surat ke kantor desa.</p>
                                 </div>
                             </div>
                         <% } %>

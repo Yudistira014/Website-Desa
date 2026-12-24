@@ -3,14 +3,27 @@ const express = require('express');
 const router = express.Router();
 
 const { infoDesa } = require('../config/desa');
-const { db, ensureBantuanTable } = require('../config/database');
+const { db, ensureSuratPengantarTable, ensureBantuanTable } = require('../config/database');
 const { cekUser } = require('../middlewares/auth');
 const { upload, saveUploadedImage, isGalleryBlobUrl, delBlob } = require('../middlewares/upload');
+const { buildNomorSurat, streamSuratPdf } = require('../utils/surat-pdf');
+
+function canAccessSurat(sessionUser, surat) {
+    if (!sessionUser || !surat) return false;
+    if (sessionUser.role === 'admin') return true;
+    if (surat.username && surat.username === sessionUser.username) return true;
+    return !surat.username && surat.nama === sessionUser.username;
+}
 
 router.get('/user', cekUser, async (req, res) => {
     try {
-        const [laporanSaya] = await db.query('SELECT * FROM laporan WHERE nama = ? ORDER BY id DESC', [req.session.user.username]);
-        const [suratSaya] = await db.query('SELECT * FROM surat_pengantar WHERE nama = ? ORDER BY id DESC', [req.session.user.username]);
+        await ensureSuratPengantarTable();
+        const username = req.session.user.username;
+        const [laporanSaya] = await db.query('SELECT * FROM laporan WHERE nama = ? ORDER BY id DESC', [username]);
+        const [suratSaya] = await db.query(
+            'SELECT * FROM surat_pengantar WHERE username = ? OR ((username IS NULL OR username = "") AND nama = ?) ORDER BY id DESC',
+            [username, username]
+        );
         let penerimaBantuan = [];
         try {
             await ensureBantuanTable();
@@ -27,6 +40,95 @@ router.get('/user', cekUser, async (req, res) => {
         });
     } catch (err) {
         res.status(500).send("Database Error di Halaman User: " + err.message);
+    }
+});
+
+// Halaman pratinjau PDF & pelacakan proses surat secara real-time
+router.get('/user/surat/:id', cekUser, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) {
+        return res.redirect('/user?error=Data surat tidak valid');
+    }
+    try {
+        await ensureSuratPengantarTable();
+        const [rows] = await db.query('SELECT * FROM surat_pengantar WHERE id = ? LIMIT 1', [id]);
+        if (rows.length === 0 || !canAccessSurat(req.session.user, rows[0])) {
+            return res.redirect('/user?error=Surat tidak ditemukan atau bukan milik Anda');
+        }
+        return res.render('user/surat-detail', {
+            desa: infoDesa,
+            user: req.session.user,
+            surat: rows[0],
+            nomorSurat: buildNomorSurat(rows[0].id),
+            justCreated: req.query.baru === '1',
+            autoDownload: req.query.autodownload === '1'
+        });
+    } catch (err) {
+        return res.redirect('/user?error=Gagal memuat detail surat');
+    }
+});
+
+// Endpoint dokumen PDF resmi formulir & surat desa (bisa diakses pemohon maupun admin)
+router.get('/surat/:id/pdf', cekUser, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) {
+        return res.status(400).send('ID surat tidak valid');
+    }
+    try {
+        await ensureSuratPengantarTable();
+        const [rows] = await db.query('SELECT * FROM surat_pengantar WHERE id = ? LIMIT 1', [id]);
+        if (rows.length === 0 || !canAccessSurat(req.session.user, rows[0])) {
+            return res.status(404).send('Dokumen surat tidak ditemukan');
+        }
+        return streamSuratPdf(res, rows[0], infoDesa, {
+            download: req.query.download === '1'
+        });
+    } catch (err) {
+        console.error('Gagal membuat PDF surat:', err.message);
+        return res.status(500).send('Gagal menyusun dokumen PDF');
+    }
+});
+
+// API JSON real-time untuk memantau status 1 surat
+router.get('/api/surat/:id/status', cekUser, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) {
+        return res.status(400).json({ error: 'ID tidak valid' });
+    }
+    try {
+        await ensureSuratPengantarTable();
+        const [rows] = await db.query(
+            'SELECT id, username, nama, status, alasan_penolakan, tanggal, penandatangan, (ttd_admin IS NOT NULL) AS has_ttd FROM surat_pengantar WHERE id = ? LIMIT 1',
+            [id]
+        );
+        if (rows.length === 0 || !canAccessSurat(req.session.user, rows[0])) {
+            return res.status(404).json({ error: 'Surat tidak ditemukan' });
+        }
+        return res.json({
+            id: rows[0].id,
+            status: rows[0].status || 'Menunggu',
+            alasan_penolakan: rows[0].alasan_penolakan || null,
+            penandatangan: rows[0].penandatangan || null,
+            has_ttd: Boolean(rows[0].has_ttd),
+            tanggal: rows[0].tanggal
+        });
+    } catch (err) {
+        return res.status(500).json({ error: 'Gagal memuat status' });
+    }
+});
+
+// API JSON real-time untuk daftar status surat warga di halaman /user
+router.get('/api/user/surat-status', cekUser, async (req, res) => {
+    try {
+        await ensureSuratPengantarTable();
+        const username = req.session.user.username;
+        const [rows] = await db.query(
+            'SELECT id, status, alasan_penolakan FROM surat_pengantar WHERE username = ? OR ((username IS NULL OR username = "") AND nama = ?) ORDER BY id DESC',
+            [username, username]
+        );
+        return res.json({ items: rows });
+    } catch (err) {
+        return res.status(500).json({ items: [] });
     }
 });
 

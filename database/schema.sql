@@ -42,13 +42,23 @@ CREATE TABLE IF NOT EXISTS anggaran (
 
 CREATE TABLE IF NOT EXISTS surat_pengantar (
   id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(100),
   nama VARCHAR(100),
   nik VARCHAR(50),
-  keperluan VARCHAR(100),
+  no_kk VARCHAR(50),
+  ttl VARCHAR(120),
+  jenis_kelamin VARCHAR(30),
+  pekerjaan VARCHAR(100),
+  dusun VARCHAR(100),
+  rt_rw VARCHAR(30),
+  keperluan VARCHAR(150),
+  tujuan_surat VARCHAR(255),
   alamat TEXT,
   no_hp VARCHAR(50),
   catatan TEXT,
   alasan_penolakan TEXT,
+  ttd_admin MEDIUMTEXT,
+  penandatangan VARCHAR(120),
   status VARCHAR(50),
   tanggal VARCHAR(100)
 );

@@ -4,6 +4,7 @@ const router = express.Router();
 const { infoDesa } = require('../config/desa');
 const {
     db,
+    ensureSuratPengantarTable,
     ensureBantuanTable,
     ensureKesehatanTable,
     syncTotalPopulasi
@@ -91,39 +92,70 @@ router.get('/layanan/pengaduan', (req, res) => {
     res.render('public/layanan/pengaduan', { desa: infoDesa, user: req.session.user });
 });
 
-router.post('/layanan/surat-pengantar/ajukan', cekUser, async (req, res) => {
-    const { nama, nik, keperluan, alamat, noHp, catatan } = req.body;
+async function handleAjukanSurat(req, res, redirectSlug = 'surat-pengantar') {
+    const clean = val => (typeof val === 'string' ? val.trim() : '');
+    const username = req.session.user.username;
+    const nama = clean(req.body.nama) || username;
+    const nik = clean(req.body.nik).replace(/\s+/g, '');
+    const noKk = clean(req.body.no_kk).replace(/\s+/g, '');
+    const ttl = clean(req.body.ttl);
+    const jenisKelamin = clean(req.body.jenis_kelamin);
+    const pekerjaan = clean(req.body.pekerjaan);
+    const dusun = clean(req.body.dusun);
+    const rtRw = clean(req.body.rt_rw);
+    const keperluan = clean(req.body.keperluan);
+    const tujuanSurat = clean(req.body.tujuan_surat);
+    const alamat = clean(req.body.alamat);
+    const noHp = clean(req.body.noHp);
+    const catatan = clean(req.body.catatan);
     const tanggal = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
-    try {
-        await db.query(
-            'INSERT INTO surat_pengantar (nama, nik, keperluan, alamat, no_hp, catatan, status, tanggal) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [nama || req.session.user.username, nik, keperluan, alamat, noHp, catatan, 'Menunggu', tanggal]
-        );
-        res.redirect('/layanan/surat-pengantar?success=1');
-    } catch (err) {
-        res.redirect('/layanan/surat-pengantar?error=1');
+    if (!nama || !/^\d{16}$/.test(nik) || !keperluan || !alamat || !noHp) {
+        return res.redirect(`/layanan/${redirectSlug}?error=1#form-pengajuan`);
     }
-});
 
-router.post('/layanan/:slug/ajukan', cekUser, async (req, res) => {
+    try {
+        await ensureSuratPengantarTable();
+        const [result] = await db.query(
+            `INSERT INTO surat_pengantar
+                (username, nama, nik, no_kk, ttl, jenis_kelamin, pekerjaan, dusun, rt_rw, keperluan, tujuan_surat, alamat, no_hp, catatan, status, tanggal)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                username,
+                nama,
+                nik,
+                noKk || null,
+                ttl || null,
+                jenisKelamin || null,
+                pekerjaan || null,
+                dusun || null,
+                rtRw || null,
+                keperluan,
+                tujuanSurat || null,
+                alamat,
+                noHp,
+                catatan || null,
+                'Menunggu',
+                tanggal
+            ]
+        );
+        return res.redirect(`/user/surat/${result.insertId}?baru=1&autodownload=1`);
+    } catch (err) {
+        console.error('Gagal mengajukan surat pengantar:', err.message);
+        return res.redirect(`/layanan/${redirectSlug}?error=1#form-pengajuan`);
+    }
+}
+
+router.post('/layanan/surat-pengantar/ajukan', cekUser, (req, res) =>
+    handleAjukanSurat(req, res, 'surat-pengantar')
+);
+
+router.post('/layanan/:slug/ajukan', cekUser, (req, res) => {
     const layanan = infoDesa.layanan.find(item => item.slug === req.params.slug);
     if (!layanan || req.params.slug !== 'surat-pengantar') {
         return res.status(404).send('Rute tidak ditemukan');
     }
-
-    const { nama, nik, keperluan, alamat, noHp, catatan } = req.body;
-    const tanggal = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-
-    try {
-        await db.query(
-            'INSERT INTO surat_pengantar (nama, nik, keperluan, alamat, no_hp, catatan, status, tanggal) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [nama || req.session.user.username, nik, keperluan, alamat, noHp, catatan, 'Menunggu', tanggal]
-        );
-        res.redirect(`/layanan/${req.params.slug}?success=1`);
-    } catch (err) {
-        res.redirect(`/layanan/${req.params.slug}?error=1`);
-    }
+    return handleAjukanSurat(req, res, req.params.slug);
 });
 
 router.get('/layanan/:slug', async (req, res) => {

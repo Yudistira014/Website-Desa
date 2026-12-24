@@ -8,6 +8,7 @@ const router = express.Router();
 const { infoDesa, defaultKependudukan } = require('../config/desa');
 const {
     db,
+    ensureSuratPengantarTable,
     ensureDefaultKependudukan,
     ensureKeuanganTable,
     ensureBantuanTable,
@@ -43,6 +44,7 @@ const adminValidSections = new Set([
 
 async function renderAdminDashboard(req, res, section = 'ringkasan') {
     try {
+        await ensureSuratPengantarTable().catch(() => {});
         const [berita] = await db.query('SELECT * FROM berita ORDER BY id DESC');
         const [laporan] = await db.query('SELECT * FROM laporan ORDER BY id DESC');
         const [suratPengantar] = await db.query('SELECT * FROM surat_pengantar ORDER BY id DESC');
@@ -310,6 +312,7 @@ router.post('/admin/kependudukan', cekAdmin, async (req, res) => {
 router.post('/admin/surat-pengantar/:id/status', cekAdmin, async (req, res) => {
     const { id } = req.params;
     const { action, alasanPenolakan } = req.body;
+    const penandatangan = infoDesa.kepalaDesa || 'Kepala Desa';
     let status = 'Menunggu';
 
     if (action === 'konfirmasi') {
@@ -321,6 +324,7 @@ router.post('/admin/surat-pengantar/:id/status', cekAdmin, async (req, res) => {
     }
 
     try {
+        await ensureSuratPengantarTable();
         const [rows] = await db.query('SELECT status, alasan_penolakan FROM surat_pengantar WHERE id = ?', [id]);
         if (rows.length === 0) {
             return res.redirect('/admin/surat-pengantar');
@@ -332,13 +336,21 @@ router.post('/admin/surat-pengantar/:id/status', cekAdmin, async (req, res) => {
         }
 
         if (action === 'tolak') {
-            await db.query('UPDATE surat_pengantar SET status = ?, alasan_penolakan = ? WHERE id = ?', [status, alasanPenolakan || null, id]);
-        } else {
-            await db.query('UPDATE surat_pengantar SET status = ?, alasan_penolakan = NULL WHERE id = ?', [status, id]);
+            await db.query(
+                'UPDATE surat_pengantar SET status = ?, alasan_penolakan = ?, ttd_admin = NULL, penandatangan = NULL WHERE id = ?',
+                [status, alasanPenolakan || null, id]
+            );
+            return res.redirect('/admin/surat-pengantar?success=' + encodeURIComponent('Permohonan surat pengantar telah ditolak'));
         }
-        res.redirect('/admin/surat-pengantar?success=Status surat pengantar berhasil diperbarui');
+
+        await db.query(
+            'UPDATE surat_pengantar SET status = ?, alasan_penolakan = NULL, penandatangan = ? WHERE id = ?',
+            [status, penandatangan, id]
+        );
+        return res.redirect('/admin/surat-pengantar?success=' + encodeURIComponent('Surat berhasil di-ACC dan otomatis dilengkapi tanda tangan resmi di PDF'));
     } catch (err) {
-        res.redirect('/admin/surat-pengantar?error=Gagal memperbarui status surat');
+        console.error('Gagal memperbarui status surat:', err.message);
+        return res.redirect('/admin/surat-pengantar?error=' + encodeURIComponent('Gagal memperbarui status surat'));
     }
 });
 

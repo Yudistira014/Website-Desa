@@ -25,6 +25,91 @@ if (!isLocalDb) {
 
 const db = mysql.createPool(dbConfig);
 
+let usersTableReady = false;
+
+async function ensureUsersTable(conn = db) {
+    if (usersTableReady && conn === db) return;
+    await conn.query(`
+        CREATE TABLE IF NOT EXISTS users (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            username VARCHAR(100) NOT NULL UNIQUE,
+            password VARCHAR(255) NOT NULL,
+            role VARCHAR(50) NOT NULL DEFAULT 'user'
+        )
+    `);
+    const [[{ totalUsers }]] = await conn.query('SELECT COUNT(*) AS totalUsers FROM users');
+    if (Number(totalUsers) === 0) {
+        await conn.query(
+            'INSERT INTO users (username, password, role) VALUES (?, ?, ?)',
+            ['admin', hashPassword('admin'), 'admin']
+        );
+    } else {
+        const [allUsers] = await conn.query('SELECT id, password FROM users');
+        for (const u of allUsers) {
+            if (u.password && !isPasswordHashed(u.password)) {
+                await conn.query('UPDATE users SET password = ? WHERE id = ?', [hashPassword(u.password), u.id]);
+            }
+        }
+    }
+    usersTableReady = true;
+}
+
+async function ensureSuratPengantarTable(conn = db) {
+    await conn.query(`
+        CREATE TABLE IF NOT EXISTS surat_pengantar (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            username VARCHAR(100),
+            nama VARCHAR(100),
+            nik VARCHAR(50),
+            no_kk VARCHAR(50),
+            ttl VARCHAR(120),
+            jenis_kelamin VARCHAR(30),
+            pekerjaan VARCHAR(100),
+            dusun VARCHAR(100),
+            rt_rw VARCHAR(30),
+            keperluan VARCHAR(150),
+            tujuan_surat VARCHAR(255),
+            alamat TEXT,
+            no_hp VARCHAR(50),
+            catatan TEXT,
+            alasan_penolakan TEXT,
+            ttd_admin MEDIUMTEXT,
+            penandatangan VARCHAR(120),
+            status VARCHAR(50),
+            tanggal VARCHAR(100)
+        )
+    `);
+
+    const extraColumns = [
+        ['username', 'VARCHAR(100) NULL AFTER id'],
+        ['no_kk', 'VARCHAR(50) NULL AFTER nik'],
+        ['ttl', 'VARCHAR(120) NULL AFTER no_kk'],
+        ['jenis_kelamin', 'VARCHAR(30) NULL AFTER ttl'],
+        ['pekerjaan', 'VARCHAR(100) NULL AFTER jenis_kelamin'],
+        ['dusun', 'VARCHAR(100) NULL AFTER pekerjaan'],
+        ['rt_rw', 'VARCHAR(30) NULL AFTER dusun'],
+        ['tujuan_surat', 'VARCHAR(255) NULL AFTER keperluan'],
+        ['ttd_admin', 'MEDIUMTEXT NULL AFTER alasan_penolakan'],
+        ['penandatangan', 'VARCHAR(120) NULL AFTER ttd_admin']
+    ];
+
+    const [existingCols] = await conn.query('SHOW COLUMNS FROM surat_pengantar');
+    const colNames = new Set(existingCols.map(c => c.Field));
+    for (const [colName, colDef] of extraColumns) {
+        if (!colNames.has(colName)) {
+            await conn.query(`ALTER TABLE surat_pengantar ADD COLUMN ${colName} ${colDef}`);
+        }
+    }
+
+    // Backfill riwayat surat lama yang belum punya username agar tetap muncul di dashboard warga
+    await conn.query(`
+        UPDATE surat_pengantar s
+        JOIN users u ON s.nama = u.username OR s.nama LIKE CONCAT(u.username, ' %')
+        SET s.username = u.username
+        WHERE s.username IS NULL OR s.username = ''
+    `);
+}
+
 async function ensureKependudukanTable(conn = db) {
     await conn.query(`
         CREATE TABLE IF NOT EXISTS kependudukan (
@@ -44,6 +129,8 @@ async function ensureKependudukanTable(conn = db) {
 async function ensureDefaultKependudukan(conn = db) {
     try {
         await ensureKependudukanTable(conn);
+        // Bersihkan nama dusun contoh lama (Karang, Mulyo, Makmur) bila masih ada di database
+        await conn.query("DELETE FROM kependudukan WHERE dusun IN ('Dusun Karang', 'Dusun Mulyo', 'Dusun Makmur')");
         const [[{ total }]] = await conn.query('SELECT COUNT(*) AS total FROM kependudukan');
         if (Number(total) === 0) {
             const values = defaultKependudukan.map(d => [
@@ -105,13 +192,15 @@ async function ensureKesehatanTable(conn = db) {
         )
     `);
     await conn.query("UPDATE layanan_kesehatan SET lokasi = REPLACE(lokasi, 'Desa Sukamakmur', 'Desa Cendana Putih 2') WHERE lokasi LIKE '%Desa Sukamakmur%'");
+    await conn.query("UPDATE layanan_kesehatan SET lokasi = REPLACE(lokasi, 'Dusun Karang', 'Dusun Balisari') WHERE lokasi LIKE '%Dusun Karang%'");
+    await conn.query("UPDATE layanan_kesehatan SET lokasi = REPLACE(lokasi, 'Dusun Mulyo', 'Dusun Kapidi') WHERE lokasi LIKE '%Dusun Mulyo%'");
     const [rows] = await conn.query('SELECT COUNT(*) AS total FROM layanan_kesehatan');
     if (rows[0].total === 0) {
         const tanggal = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
         const defaults = [
-            ['Posyandu Balita & Ibu Hamil', 'Posyandu', 'Setiap Rabu pekan ke-2, 08.00 – 11.30 WIB', 'Balai Dusun Karang', 'Bidan Siti Rahma', '081298765432', 'Aktif', 'Penimbangan balita, pemberian vitamin A, pemeriksaan kehamilan, dan penyuluhan gizi.', tanggal],
+            ['Posyandu Balita & Ibu Hamil', 'Posyandu', 'Setiap Rabu pekan ke-2, 08.00 – 11.30 WIB', 'Balai Dusun Balisari', 'Bidan Siti Rahma', '081298765432', 'Aktif', 'Penimbangan balita, pemberian vitamin A, pemeriksaan kehamilan, dan penyuluhan gizi.', tanggal],
             ['Layanan Ambulans Desa 24 Jam', 'Ambulans Desa', 'Siaga 24 Jam (Senin – Minggu)', 'Kantor Desa Cendana Putih 2', 'Tim Siaga Kesehatan Desa', '081298765432', 'Aktif', 'Layanan rujukan darurat ke Puskesmas atau RS terdekat secara gratis bagi warga desa.', tanggal],
-            ['Posbindu & Posyandu Lansia', 'Pemeriksaan Umum', 'Setiap Jumat pekan ke-1, 08.00 – 11.00 WIB', 'Balai Dusun Mulyo', 'dr. Hendra Wijaya & Kader', '085712345678', 'Aktif', 'Cek tekanan darah, gula darah, kolesterol, dan senam lansia bersama.', tanggal]
+            ['Posbindu & Posyandu Lansia', 'Pemeriksaan Umum', 'Setiap Jumat pekan ke-1, 08.00 – 11.00 WIB', 'Balai Dusun Kapidi', 'dr. Hendra Wijaya & Kader', '085712345678', 'Aktif', 'Cek tekanan darah, gula darah, kolesterol, dan senam lansia bersama.', tanggal]
         ];
         for (const item of defaults) {
             await conn.query(
@@ -161,20 +250,7 @@ async function verifyDatabaseConnection() {
                 foto VARCHAR(255)
             )
         `);
-        await connection.query(`
-            CREATE TABLE IF NOT EXISTS surat_pengantar (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                nama VARCHAR(100),
-                nik VARCHAR(50),
-                keperluan VARCHAR(100),
-                alamat TEXT,
-                no_hp VARCHAR(50),
-                catatan TEXT,
-                alasan_penolakan TEXT,
-                status VARCHAR(50),
-                tanggal VARCHAR(100)
-            )
-        `);
+        await ensureSuratPengantarTable(connection);
         await connection.query(`
             CREATE TABLE IF NOT EXISTS berita (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -193,29 +269,7 @@ async function verifyDatabaseConnection() {
                 foto VARCHAR(255) NOT NULL
             )
         `);
-        await connection.query(`
-            CREATE TABLE IF NOT EXISTS users (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                username VARCHAR(100),
-                password VARCHAR(255),
-                role VARCHAR(50)
-            )
-        `);
-        const [[{ totalUsers }]] = await connection.query('SELECT COUNT(*) AS totalUsers FROM users');
-        if (Number(totalUsers) === 0) {
-            await connection.query(
-                'INSERT INTO users (username, password, role) VALUES (?, ?, ?)',
-                ['admin', hashPassword('admin'), 'admin']
-            );
-        } else {
-            // Migrasi otomatis: hash password lama yang masih plaintext
-            const [allUsers] = await connection.query('SELECT id, password FROM users');
-            for (const u of allUsers) {
-                if (u.password && !isPasswordHashed(u.password)) {
-                    await connection.query('UPDATE users SET password = ? WHERE id = ?', [hashPassword(u.password), u.id]);
-                }
-            }
-        }
+        await ensureUsersTable(connection);
 
         await ensureDefaultKependudukan(connection);
         await ensureKeuanganTable(connection);
@@ -232,6 +286,8 @@ async function verifyDatabaseConnection() {
 
 module.exports = {
     db,
+    ensureUsersTable,
+    ensureSuratPengantarTable,
     ensureKependudukanTable,
     ensureDefaultKependudukan,
     ensureKeuanganTable,

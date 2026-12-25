@@ -4452,6 +4452,212 @@ body.admin-body {
 }
 
 /* Kartu Terstruktur Pengajuan Surat Pengantar (Admin & Warga) ----------------- */
+.surat-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.surat-kpi-card {
+    position: relative;
+    overflow: hidden;
+    text-align: left;
+    font: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.surat-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(15, 38, 30, 0.08);
+}
+
+.surat-kpi-card.is-selected {
+    box-shadow: 0 0 0 2px rgba(19, 97, 72, 0.2), 0 10px 24px rgba(15, 38, 30, 0.08);
+}
+
+.surat-kpi-card.is-primary {
+    border: 0;
+    background: linear-gradient(135deg, #0d4b37 0%, #157054 62%, #1d8a68 100%);
+    color: #fff;
+    box-shadow: 0 12px 28px rgba(13, 75, 55, 0.22);
+}
+
+.surat-kpi-card.is-primary::after {
+    content: "";
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    right: -36px;
+    bottom: -46px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 70%);
+    pointer-events: none;
+}
+
+.surat-kpi-card.is-warning {
+    border-top-color: #d97706;
+}
+
+.surat-kpi-card.is-success {
+    border-top-color: #15803d;
+}
+
+.surat-kpi-card.is-danger {
+    border-top-color: #dc2626;
+}
+
+.surat-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.surat-kpi-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.surat-kpi-card.is-primary .surat-kpi-label {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.surat-kpi-icon {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-50);
+    color: var(--primary-700);
+}
+
+.surat-kpi-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.surat-kpi-card.is-primary .surat-kpi-icon {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.surat-kpi-card.is-warning .surat-kpi-icon {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.surat-kpi-card.is-success .surat-kpi-icon {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.surat-kpi-card.is-danger .surat-kpi-icon {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.surat-kpi-value {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-top: 2px;
+}
+
+.surat-kpi-value strong {
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.surat-kpi-value span {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.surat-kpi-card.is-primary .surat-kpi-value span {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.surat-kpi-bar {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--bg);
+    overflow: hidden;
+}
+
+.surat-kpi-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+}
+
+.surat-kpi-card.is-warning .surat-kpi-bar span { background: #f59e0b; }
+.surat-kpi-card.is-success .surat-kpi-bar span { background: #16a34a; }
+.surat-kpi-card.is-danger  .surat-kpi-bar span { background: #ef4444; }
+
+.surat-kpi-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+
+.surat-kpi-card.is-primary .surat-kpi-foot {
+    color: rgba(255, 255, 255, 0.78);
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.surat-kpi-pct {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1024px) {
+    .surat-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .surat-kpi-grid {
+        gap: 10px;
+    }
+    .surat-kpi-card {
+        padding: 14px;
+    }
+    .surat-kpi-value strong {
+        font-size: 1.5rem;
+    }
+}
+
 .surat-header-tools {
     display: flex;
     align-items: center;

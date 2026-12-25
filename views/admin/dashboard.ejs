@@ -1410,41 +1410,79 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
             <% } else if (activeSection === 'surat-pengantar') { %>
                 <!-- HALAMAN 5: SURAT PENGANTAR -->
                 <%
+                    const totalSurat = daftarSurat.length;
                     const suratDisetujui = daftarSurat.filter(s => s.status === 'Disetujui').length;
                     const suratDitolak = daftarSurat.filter(s => s.status === 'Ditolak').length;
                     const suratSelesai = suratDisetujui + suratDitolak;
+                    const pctMenunggu = totalSurat > 0 ? Math.round((suratMenunggu / totalSurat) * 100) : 0;
+                    const pctDisetujui = totalSurat > 0 ? Math.round((suratDisetujui / totalSurat) * 100) : 0;
+                    const pctDitolak = totalSurat > 0 ? Math.round((suratDitolak / totalSurat) * 100) : 0;
                 %>
                 <section class="admin-section">
-                    <!-- 4 Kartu Ringkasan Metrik Pengajuan Surat -->
-                    <div class="pop-summary-grid">
-                        <div class="card stat-card">
-                            <span class="icon-box"><%- include('../partials/icon', { name: 'document' }) %></span>
-                            <div>
-                                <strong><%= daftarSurat.length %> Surat</strong>
-                                <span>Total Permohonan Masuk</span>
+                    <!-- 4 Kartu KPI Modern & Interaktif Pengajuan Surat -->
+                    <div class="surat-kpi-grid">
+                        <button type="button" class="surat-kpi-card is-primary is-selected" data-surat-kpi="all">
+                            <div class="surat-kpi-top">
+                                <span class="surat-kpi-label">Total Permohonan</span>
+                                <span class="surat-kpi-icon"><%- include('../partials/icon', { name: 'document' }) %></span>
                             </div>
-                        </div>
-                        <div class="card stat-card">
-                            <span class="icon-box icon-box-accent"><%- include('../partials/icon', { name: 'alert-circle' }) %></span>
-                            <div>
-                                <strong><%= suratMenunggu %> Menunggu</strong>
-                                <span>Perlu Verifikasi Admin</span>
+                            <div class="surat-kpi-value">
+                                <strong><%= totalSurat %></strong>
+                                <span>surat</span>
                             </div>
-                        </div>
-                        <div class="card stat-card">
-                            <span class="icon-box icon-box-success"><%- include('../partials/icon', { name: 'check-circle' }) %></span>
-                            <div>
-                                <strong><%= suratDisetujui %> Disetujui</strong>
-                                <span>Resmi &amp; Bertanda Tangan</span>
+                            <div class="surat-kpi-foot">
+                                <span>Seluruh pengajuan masuk</span>
+                                <span class="surat-kpi-pct">100%</span>
                             </div>
-                        </div>
-                        <div class="card stat-card">
-                            <span class="icon-box"><%- include('../partials/icon', { name: 'clipboard' }) %></span>
-                            <div>
-                                <strong><%= suratDitolak %> Ditolak</strong>
-                                <span>Belum Memenuhi Syarat</span>
+                        </button>
+
+                        <button type="button" class="surat-kpi-card is-warning" data-surat-kpi="Menunggu">
+                            <div class="surat-kpi-top">
+                                <span class="surat-kpi-label">Menunggu Verifikasi</span>
+                                <span class="surat-kpi-icon"><%- include('../partials/icon', { name: 'alert-circle' }) %></span>
                             </div>
-                        </div>
+                            <div class="surat-kpi-value">
+                                <strong><%= suratMenunggu %></strong>
+                                <span>perlu ACC</span>
+                            </div>
+                            <div class="surat-kpi-bar"><span data-bar-width="<%= pctMenunggu %>"></span></div>
+                            <div class="surat-kpi-foot">
+                                <span>Antrean pemeriksaan admin</span>
+                                <span class="surat-kpi-pct"><%= pctMenunggu %>%</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="surat-kpi-card is-success" data-surat-kpi="Disetujui">
+                            <div class="surat-kpi-top">
+                                <span class="surat-kpi-label">Disetujui (ACC)</span>
+                                <span class="surat-kpi-icon"><%- include('../partials/icon', { name: 'check-circle' }) %></span>
+                            </div>
+                            <div class="surat-kpi-value">
+                                <strong><%= suratDisetujui %></strong>
+                                <span>ber-TTD</span>
+                            </div>
+                            <div class="surat-kpi-bar"><span data-bar-width="<%= pctDisetujui %>"></span></div>
+                            <div class="surat-kpi-foot">
+                                <span>Resmi &amp; siap cetak PDF</span>
+                                <span class="surat-kpi-pct"><%= pctDisetujui %>%</span>
+                            </div>
+                        </button>
+
+                        <button type="button" class="surat-kpi-card is-danger" data-surat-kpi="Ditolak">
+                            <div class="surat-kpi-top">
+                                <span class="surat-kpi-label">Ditolak</span>
+                                <span class="surat-kpi-icon"><%- include('../partials/icon', { name: 'trash' }) %></span>
+                            </div>
+                            <div class="surat-kpi-value">
+                                <strong><%= suratDitolak %></strong>
+                                <span>ditolak</span>
+                            </div>
+                            <div class="surat-kpi-bar"><span data-bar-width="<%= pctDitolak %>"></span></div>
+                            <div class="surat-kpi-foot">
+                                <span>Belum memenuhi syarat</span>
+                                <span class="surat-kpi-pct"><%= pctDitolak %>%</span>
+                            </div>
+                        </button>
                     </div>
 
                     <div class="card">
@@ -1911,18 +1949,29 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
 <% if (activeSection === 'surat-pengantar') { %>
 <script>
     (() => {
+        // Inisialisasi lebar mini progress bar pada kartu KPI
+        document.querySelectorAll('.surat-kpi-bar span[data-bar-width]').forEach(bar => {
+            bar.style.width = (bar.getAttribute('data-bar-width') || 0) + '%';
+        });
+
         const filterBtns = document.querySelectorAll('[data-surat-filter]');
+        const kpiCards = document.querySelectorAll('[data-surat-kpi]');
         const cards = document.querySelectorAll('[data-surat-row]');
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                filterBtns.forEach(b => b.classList.remove('is-active'));
-                btn.classList.add('is-active');
-                const mode = btn.getAttribute('data-surat-filter');
-                cards.forEach(card => {
-                    const st = card.getAttribute('data-surat-row');
-                    card.hidden = (mode !== 'all' && st !== mode);
-                });
+
+        const applySuratFilter = mode => {
+            filterBtns.forEach(b => b.classList.toggle('is-active', b.getAttribute('data-surat-filter') === mode));
+            kpiCards.forEach(k => k.classList.toggle('is-selected', k.getAttribute('data-surat-kpi') === mode));
+            cards.forEach(card => {
+                const st = card.getAttribute('data-surat-row');
+                card.hidden = (mode !== 'all' && st !== mode);
             });
+        };
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => applySuratFilter(btn.getAttribute('data-surat-filter')));
+        });
+        kpiCards.forEach(kpi => {
+            kpi.addEventListener('click', () => applySuratFilter(kpi.getAttribute('data-surat-kpi')));
         });
 
         document.querySelectorAll('[data-toggle-reject]').forEach(btn => {

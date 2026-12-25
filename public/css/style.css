@@ -4488,22 +4488,7 @@ body.admin-body {
 }
 
 .surat-kpi-card.is-primary {
-    border: 0;
-    background: linear-gradient(135deg, #0d4b37 0%, #157054 62%, #1d8a68 100%);
-    color: #fff;
-    box-shadow: 0 12px 28px rgba(13, 75, 55, 0.22);
-}
-
-.surat-kpi-card.is-primary::after {
-    content: "";
-    position: absolute;
-    width: 130px;
-    height: 130px;
-    right: -36px;
-    bottom: -46px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 70%);
-    pointer-events: none;
+    border-top-color: #0f6848;
 }
 
 .surat-kpi-card.is-warning {
@@ -4533,10 +4518,6 @@ body.admin-body {
     color: var(--muted);
 }
 
-.surat-kpi-card.is-primary .surat-kpi-label {
-    color: rgba(255, 255, 255, 0.82);
-}
-
 .surat-kpi-icon {
     flex: 0 0 36px;
     width: 36px;
@@ -4552,11 +4533,6 @@ body.admin-body {
 .surat-kpi-icon svg {
     width: 18px;
     height: 18px;
-}
-
-.surat-kpi-card.is-primary .surat-kpi-icon {
-    background: rgba(255, 255, 255, 0.16);
-    color: #fff;
 }
 
 .surat-kpi-card.is-warning .surat-kpi-icon {
@@ -4595,10 +4571,6 @@ body.admin-body {
     color: var(--muted);
 }
 
-.surat-kpi-card.is-primary .surat-kpi-value span {
-    color: rgba(255, 255, 255, 0.8);
-}
-
 .surat-kpi-bar {
     width: 100%;
     height: 5px;
@@ -4615,6 +4587,7 @@ body.admin-body {
     transition: width 0.35s ease;
 }
 
+.surat-kpi-card.is-primary .surat-kpi-bar span { background: #0f6848; }
 .surat-kpi-card.is-warning .surat-kpi-bar span { background: #f59e0b; }
 .surat-kpi-card.is-success .surat-kpi-bar span { background: #16a34a; }
 .surat-kpi-card.is-danger  .surat-kpi-bar span { background: #ef4444; }
@@ -4627,12 +4600,6 @@ body.admin-body {
     gap: 8px;
     font-size: 0.78rem;
     color: var(--muted);
-}
-
-.surat-kpi-card.is-primary .surat-kpi-foot {
-    color: rgba(255, 255, 255, 0.78);
-    padding-top: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .surat-kpi-pct {

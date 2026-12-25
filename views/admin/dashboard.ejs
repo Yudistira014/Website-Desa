@@ -1430,9 +1430,10 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                                 <strong><%= totalSurat %></strong>
                                 <span>surat</span>
                             </div>
+                            <div class="surat-kpi-bar"><span data-bar-width="<%= totalSurat > 0 ? 100 : 0 %>"></span></div>
                             <div class="surat-kpi-foot">
                                 <span>Seluruh pengajuan masuk</span>
-                                <span class="surat-kpi-pct">100%</span>
+                                <span class="surat-kpi-pct"><%= totalSurat > 0 ? '100%' : '0%' %></span>
                             </div>
                         </button>
 

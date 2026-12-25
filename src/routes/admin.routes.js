@@ -301,7 +301,7 @@ router.post('/admin/kependudukan', cekAdmin, async (req, res) => {
                 [namaDusun, laki, perempuan, kk, balita, remaja, dewasa, lansia]
             );
         }
-        await syncTotalPopulasi();
+        await syncTotalPopulasi(db, true);
         res.redirect('/admin/kependudukan?success=Data statistik kependudukan berhasil diperbarui');
     } catch (err) {
         console.error('Gagal menyimpan kependudukan:', err.message);

@@ -16,8 +16,8 @@ const port = process.env.PORT || 3000;
 
 // Konfigurasi Template Engine EJS & File Statis
 app.set('view engine', 'ejs');
-app.set('views', path.join(process.cwd(), 'views'));
-app.use(express.static(path.join(process.cwd(), 'public')));
+app.set('views', path.join(__dirname, 'views'));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Middleware Body Parser & Session Auth
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
@@ -28,8 +28,10 @@ app.use(restoreAuthMiddleware);
 // Variabel global untuk seluruh template EJS
 app.locals.desa = infoDesa;
 
-// Verifikasi koneksi & inisialisasi tabel database
-verifyDatabaseConnection();
+// Verifikasi koneksi & inisialisasi tabel saat jalan di server lokal
+if (!process.env.VERCEL) {
+    verifyDatabaseConnection();
+}
 
 // Registrasi Rute Modul
 app.use(publicRoutes);
@@ -38,7 +40,7 @@ app.use(adminRoutes);
 app.use(userRoutes);
 
 // Jalankan server HTTP saat di lingkungan lokal (bukan serverless Vercel)
-if (process.env.NODE_ENV !== 'production') {
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
     app.listen(port, () => {
         console.log(`Server berjalan di http://localhost:${port}`);
     });

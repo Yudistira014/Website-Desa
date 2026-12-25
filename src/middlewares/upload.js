@@ -4,8 +4,10 @@ const fs = require('fs').promises;
 const multer = require('multer');
 const { put, del } = require('@vercel/blob');
 
+const UPLOAD_DIR = path.join(__dirname, '..', '..', 'public', 'uploads');
+
 const diskStorage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, path.join(process.cwd(), 'public', 'uploads')),
+    destination: (req, file, cb) => cb(null, UPLOAD_DIR),
     filename: (req, file, cb) => {
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
         const ext = path.extname(file.originalname);
@@ -39,9 +41,8 @@ async function saveUploadedImage(file, folder = 'uploads') {
         return blob.url;
     }
 
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-    await fs.mkdir(uploadDir, { recursive: true });
-    await fs.writeFile(path.join(uploadDir, filename), file.buffer);
+    await fs.mkdir(UPLOAD_DIR, { recursive: true });
+    await fs.writeFile(path.join(UPLOAD_DIR, filename), file.buffer);
     return `uploads/${filename}`;
 }
 

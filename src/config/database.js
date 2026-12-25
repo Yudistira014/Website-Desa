@@ -12,6 +12,7 @@ const dbConfig = {
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'web_desa',
     port: process.env.DB_PORT ? Number(process.env.DB_PORT) : 3306,
+    connectTimeout: 8000,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
@@ -126,7 +127,11 @@ async function ensureKependudukanTable(conn = db) {
     `);
 }
 
+let kependudukanReady = false;
+let lastPopulasiSyncAt = 0;
+
 async function ensureDefaultKependudukan(conn = db) {
+    if (kependudukanReady && conn === db) return;
     try {
         await ensureKependudukanTable(conn);
         // Bersihkan nama dusun contoh lama (Karang, Mulyo, Makmur) bila masih ada di database
@@ -141,6 +146,7 @@ async function ensureDefaultKependudukan(conn = db) {
                 [values]
             );
         }
+        kependudukanReady = true;
     } catch (err) {
         console.error('Gagal menyiapkan data awal kependudukan:', err.message);
     }
@@ -212,7 +218,11 @@ async function ensureKesehatanTable(conn = db) {
     }
 }
 
-async function syncTotalPopulasi(conn = db) {
+async function syncTotalPopulasi(conn = db, force = false) {
+    const now = Date.now();
+    if (!force && conn === db && now - lastPopulasiSyncAt < 30000 && Array.isArray(infoDesa.kependudukan)) {
+        return infoDesa.kependudukan;
+    }
     try {
         await ensureDefaultKependudukan(conn);
         const [rows] = await conn.query('SELECT * FROM kependudukan ORDER BY id ASC');
@@ -228,6 +238,7 @@ async function syncTotalPopulasi(conn = db) {
             infoDesa.totalKK = totalKK.toLocaleString('id-ID');
             infoDesa.kependudukan = rows;
             infoDesa.wilayah.dusun = rows.map(r => r.dusun);
+            lastPopulasiSyncAt = now;
             return rows;
         }
     } catch (err) {}

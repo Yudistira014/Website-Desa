@@ -1,7 +1,19 @@
 // Generator PDF resmi Formulir & Surat Keterangan / Pengantar Kantor Desa
 const fs = require('fs');
 const path = require('path');
-const PDFDocument = require('pdfkit');
+
+let CachedPDFDocument = null;
+function getPDFDocument() {
+    if (!CachedPDFDocument) {
+        try {
+            // Standalone bundle sudah menyertakan metrik font standar (.afm) sehingga aman di Vercel Serverless
+            CachedPDFDocument = require('pdfkit/js/pdfkit.standalone.js');
+        } catch (err) {
+            CachedPDFDocument = require('pdfkit');
+        }
+    }
+    return CachedPDFDocument;
+}
 
 const ROMAN_MONTHS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
@@ -25,6 +37,7 @@ function streamSuratPdf(res, surat, desa, options = {}) {
         `${download ? 'attachment' : 'inline'}; filename="${filename}"`
     );
 
+    const PDFDocument = getPDFDocument();
     const doc = new PDFDocument({
         size: 'A4',
         margins: { top: 40, bottom: 38, left: 54, right: 54 },
@@ -46,10 +59,11 @@ function streamSuratPdf(res, surat, desa, options = {}) {
     const emailDesa = 'kontak@' + String(desa.nama || 'desa').toLowerCase().replace(/\s+/g, '') + '.go.id';
 
     // 1. KOP SURAT RESMI PEMERINTAH DESA
-    const logoPath = path.join(process.cwd(), 'public', 'uploads', 'Logo_desa.png');
+    const logoPath = path.join(__dirname, '..', '..', 'public', 'uploads', 'Logo_desa.png');
     if (fs.existsSync(logoPath)) {
         try {
-            doc.image(logoPath, leftMargin + 4, 38, { width: 52 });
+            const logoDataUrl = 'data:image/png;base64,' + fs.readFileSync(logoPath).toString('base64');
+            doc.image(logoDataUrl, leftMargin + 4, 38, { width: 52 });
         } catch (e) {}
     }
 
@@ -266,16 +280,12 @@ function streamSuratPdf(res, surat, desa, options = {}) {
         let customDrawn = false;
         if (typeof surat.ttd_admin === 'string' && surat.ttd_admin.startsWith('data:image/')) {
             try {
-                const base64Part = surat.ttd_admin.split(',')[1];
-                if (base64Part) {
-                    const sigBuffer = Buffer.from(base64Part, 'base64');
-                    doc.image(sigBuffer, rightColX + 40, sigTopY + 28, {
-                        fit: [colWidth - 70, 50],
-                        align: 'center',
-                        valign: 'center'
-                    });
-                    customDrawn = true;
-                }
+                doc.image(surat.ttd_admin, rightColX + 40, sigTopY + 28, {
+                    fit: [colWidth - 70, 50],
+                    align: 'center',
+                    valign: 'center'
+                });
+                customDrawn = true;
             } catch (e) {}
         }
 

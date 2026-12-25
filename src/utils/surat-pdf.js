@@ -56,7 +56,8 @@ function streamSuratPdf(res, surat, desa, options = {}) {
     const contentWidth = rightMargin - leftMargin;
     const status = surat.status || 'Menunggu';
     const namaDesaUpper = String(desa.nama || 'Desa Cendana Putih 2').toUpperCase();
-    const emailDesa = 'kontak@' + String(desa.nama || 'desa').toLowerCase().replace(/\s+/g, '') + '.go.id';
+    const emailDesa = desa.email || ('kontak@' + String(desa.nama || 'desa').toLowerCase().replace(/\s+/g, '') + '.go.id');
+    const alamatDesa = desa.alamat || `Sekretariat Kantor ${desa.nama}`;
 
     // 1. KOP SURAT RESMI PEMERINTAH DESA
     const logoPath = path.join(__dirname, '..', '..', 'public', 'uploads', 'Logo_desa.png');
@@ -82,8 +83,8 @@ function streamSuratPdf(res, surat, desa, options = {}) {
     doc.font('Times-Roman')
         .fontSize(9.5)
         .fillColor('#333333')
-        .text(`Sekretariat Kantor ${desa.nama} · Email: ${emailDesa}`, headerX, 76, { width: headerW, align: 'center' })
-        .text('Pelayanan Administrasi Terpadu Masyarakat Desa', headerX, 89, { width: headerW, align: 'center' });
+        .text(`${alamatDesa}`, headerX, 76, { width: headerW, align: 'center' })
+        .text(`Email: ${emailDesa}${desa.telepon ? ' · Telp/WA: ' + desa.telepon : ''}`, headerX, 89, { width: headerW, align: 'center' });
 
     // Garis ganda Kop Surat
     const lineY = 108;

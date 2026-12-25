@@ -109,6 +109,12 @@ const c = typeof counts !== 'undefined' && counts ? counts : {};
                         <% } %>
                     </a>
                 </li>
+                <li>
+                    <a href="/admin/pengaturan" class="admin-nav-link <%= currentMenu === 'pengaturan' ? 'is-active' : '' %>">
+                        <%- include('icon', { name: 'settings' }) %>
+                        <span>Pengaturan</span>
+                    </a>
+                </li>
             </ul>
         </div>
     </div>

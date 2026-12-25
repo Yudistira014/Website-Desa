@@ -50,6 +50,11 @@ const pageTitles = {
         title: 'Daftar Berita',
         heading: 'Daftar Berita Desa',
         sub: 'Kelola, sunting, atau hapus berita yang sudah diterbitkan.'
+    },
+    'pengaturan': {
+        title: 'Pengaturan',
+        heading: 'Pengaturan Website & Akun',
+        sub: 'Atur identitas desa, kepala desa, kontak resmi, keamanan password, dan hak akses pengguna.'
     }
 };
 const pageMeta = pageTitles[activeSection] || pageTitles['ringkasan'];
@@ -200,6 +205,10 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                             <a href="/admin/daftar-berita" class="card feature-card">
                                 <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'news' }) %></span>
                                 <div><h3>Daftar Berita (<%= daftarBerita.length %>)</h3><p>Edit atau hapus berita yang telah terbit.</p></div>
+                            </a>
+                            <a href="/admin/pengaturan" class="card feature-card">
+                                <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'settings' }) %></span>
+                                <div><h3>Pengaturan</h3><p>Identitas desa, kontak resmi, password &amp; akun.</p></div>
                             </a>
                         </div>
                     </div>
@@ -1746,6 +1755,177 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                             <a href="/admin/terbitkan-berita" class="btn btn-primary">Terbitkan Berita</a>
                         </div>
                     <% } %>
+                </section>
+            <% } else if (activeSection === 'pengaturan') { %>
+                <!-- HALAMAN 8: PENGATURAN WEBSITE & AKUN -->
+                <%
+                    const usersList = (typeof daftarUsers !== 'undefined' && Array.isArray(daftarUsers)) ? daftarUsers : [];
+                    const totalAdmin = usersList.filter(u => u.role === 'admin').length;
+                    const totalWarga = usersList.length - totalAdmin;
+                %>
+                <section class="admin-section">
+                    <div class="dash-grid">
+                        <!-- Kartu 1: Pengaturan Profil & Identitas Desa -->
+                        <section class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h2 class="card-title">
+                                        <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'settings' }) %></span>
+                                        Identitas &amp; Profil Desa
+                                    </h2>
+                                    <p class="card-subtitle">Perubahan otomatis diterapkan ke navbar, beranda, footer, dan kop surat PDF.</p>
+                                </div>
+                            </div>
+
+                            <form action="/admin/pengaturan/desa" method="POST">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="set-nama">Nama Desa</label>
+                                        <input id="set-nama" type="text" name="nama" value="<%= desa.nama %>" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-kades">Nama Kepala Desa (Penandatangan PDF)</label>
+                                        <input id="set-kades" type="text" name="kepala_desa" value="<%= desa.kepalaDesa %>" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="set-alamat">Alamat Kantor Desa</label>
+                                    <input id="set-alamat" type="text" name="alamat" value="<%= desa.alamat || '' %>" required placeholder="Jl. Raya Pembangunan No. 1...">
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="set-email">Email Resmi Desa</label>
+                                        <input id="set-email" type="email" name="email" value="<%= desa.email || '' %>" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-telp">No. Telepon / WhatsApp Kantor</label>
+                                        <input id="set-telp" type="tel" name="telepon" value="<%= desa.telepon || '' %>" placeholder="0812xxxxxxxx">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="set-jam">Jam Pelayanan Kantor Desa</label>
+                                    <input id="set-jam" type="text" name="jam_kerja" value="<%= desa.jamKerja || '' %>" placeholder="Senin – Jumat, 08.00 – 15.00 WITA">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="set-visi">Visi Desa</label>
+                                    <textarea id="set-visi" name="visi" rows="2" required><%= desa.visi %></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="set-desk">Deskripsi Singkat Wilayah Desa</label>
+                                    <textarea id="set-desk" name="deskripsi_wilayah" rows="2" required><%= desa.wilayah ? desa.wilayah.deskripsi : '' %></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <%- include('../partials/icon', { name: 'check-circle' }) %>
+                                    <span>Simpan Pengaturan Desa</span>
+                                </button>
+                            </form>
+                        </section>
+
+                        <!-- Kolom Kanan: Ubah Password Admin + Ringkasan Akun -->
+                        <div class="stack">
+                            <section class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h2 class="card-title">
+                                            <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'lock' }) %></span>
+                                            Keamanan Akun Admin
+                                        </h2>
+                                        <p class="card-subtitle">Ubah kata sandi akun <strong><%= user.username %></strong> (otomatis ter-hash <code>scrypt</code>).</p>
+                                    </div>
+                                </div>
+
+                                <form action="/admin/pengaturan/password" method="POST">
+                                    <div class="form-group">
+                                        <label for="pwd-current">Kata Sandi Saat Ini</label>
+                                        <input id="pwd-current" type="password" name="current_password" autocomplete="current-password" required placeholder="Masukkan kata sandi saat ini">
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="pwd-new">Kata Sandi Baru</label>
+                                            <input id="pwd-new" type="password" name="new_password" autocomplete="new-password" minlength="4" required placeholder="Minimal 4 karakter">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="pwd-confirm">Konfirmasi Kata Sandi Baru</label>
+                                            <input id="pwd-confirm" type="password" name="confirm_password" autocomplete="new-password" minlength="4" required placeholder="Ulangi kata sandi baru">
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block">Perbarui Kata Sandi</button>
+                                </form>
+                            </section>
+
+                            <section class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h2 class="card-title">
+                                            <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'users' }) %></span>
+                                            Kelola Akun Pengguna
+                                        </h2>
+                                        <p class="card-subtitle"><%= totalAdmin %> Admin · <%= totalWarga %> Warga terdaftar.</p>
+                                    </div>
+                                    <span class="badge"><%= usersList.length %> akun</span>
+                                </div>
+
+                                <% if (usersList.length > 0) { %>
+                                    <div class="pop-table-wrap table-responsive-cards">
+                                        <table class="pop-table fin-table" style="min-width: 0;">
+                                            <thead>
+                                                <tr>
+                                                    <th>Username</th>
+                                                    <th>Peran</th>
+                                                    <th style="text-align: right;">Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <% usersList.forEach(function(u) {
+                                                    const isSelf = u.username === user.username;
+                                                    const isRoleAdmin = u.role === 'admin';
+                                                %>
+                                                    <tr>
+                                                        <td data-label="Username">
+                                                            <strong><%= u.username %></strong>
+                                                            <% if (isSelf) { %><span class="badge badge-primary" style="margin-left: 6px;">Anda</span><% } %>
+                                                        </td>
+                                                        <td data-label="Peran">
+                                                            <span class="badge <%= isRoleAdmin ? 'badge-success' : 'badge-warning' %>">
+                                                                <%= isRoleAdmin ? 'Admin' : 'Warga' %>
+                                                            </span>
+                                                        </td>
+                                                        <td data-label="Aksi" style="text-align: right;">
+                                                            <% if (!isSelf) { %>
+                                                                <div class="aid-row-actions">
+                                                                    <form action="/admin/pengaturan/users/<%= u.id %>/role" method="POST" style="margin: 0;">
+                                                                        <input type="hidden" name="role" value="<%= isRoleAdmin ? 'user' : 'admin' %>">
+                                                                        <button type="submit" class="btn btn-outline btn-sm">
+                                                                            <span><%= isRoleAdmin ? 'Jadikan Warga' : 'Jadikan Admin' %></span>
+                                                                        </button>
+                                                                    </form>
+                                                                    <form action="/admin/pengaturan/users/<%= u.id %>/hapus" method="POST" data-confirm-title="Hapus Akun Pengguna?" data-confirm="Apakah Anda yakin ingin menghapus akun &quot;<%= u.username %>&quot; secara permanen?" style="margin: 0;">
+                                                                        <button type="submit" class="btn btn-danger-soft btn-sm" aria-label="Hapus akun">
+                                                                            <%- include('../partials/icon', { name: 'trash' }) %>
+                                                                        </button>
+                                                                    </form>
+                                                                </div>
+                                                            <% } else { %>
+                                                                <small style="color: var(--muted);">Sedang aktif</small>
+                                                            <% } %>
+                                                        </td>
+                                                    </tr>
+                                                <% }); %>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                <% } else { %>
+                                    <p class="empty-text">Belum ada pengguna terdaftar.</p>
+                                <% } %>
+                            </section>
+                        </div>
+                    </div>
                 </section>
             <% } %>
         </main>

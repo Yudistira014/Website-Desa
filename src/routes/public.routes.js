@@ -4,6 +4,7 @@ const router = express.Router();
 const { infoDesa } = require('../config/desa');
 const {
     db,
+    syncPengaturanDesa,
     ensureSuratPengantarTable,
     ensureBantuanTable,
     ensureKesehatanTable,
@@ -13,7 +14,7 @@ const { cekUser } = require('../middlewares/auth');
 
 router.use(async (req, res, next) => {
     if (req.method === 'GET' && !req.path.startsWith('/uploads/') && !req.path.startsWith('/css/') && !req.path.startsWith('/js/')) {
-        await syncTotalPopulasi();
+        await Promise.all([syncPengaturanDesa(), syncTotalPopulasi()]);
     }
     next();
 });

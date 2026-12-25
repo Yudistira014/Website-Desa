@@ -3,6 +3,10 @@
 const infoDesa = {
     nama: "Desa Cendana Putih 2",
     kepalaDesa: "Bpk. Budi Santoso",
+    alamat: "Jl. Raya Pembangunan No. 1, Kecamatan Maju, Kabupaten Sejahtera",
+    email: "kontak@desacendanaputih2.go.id",
+    telepon: "081234567890",
+    jamKerja: "Senin – Jumat, 08.00 – 15.00 WITA",
     populasi: "3.500",
     wilayah: {
         deskripsi: "Desa Cendana Putih 2 terletak di dataran rendah yang subur dengan lanskap sawah, perumahan, dan area publik yang terawat.",

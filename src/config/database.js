@@ -26,6 +26,68 @@ if (!isLocalDb) {
 
 const db = mysql.createPool(dbConfig);
 
+let pengaturanReady = false;
+let lastPengaturanSyncAt = 0;
+
+async function ensurePengaturanTable(conn = db) {
+    if (pengaturanReady && conn === db) return;
+    await conn.query(`
+        CREATE TABLE IF NOT EXISTS pengaturan_desa (
+            id INT PRIMARY KEY,
+            nama VARCHAR(150) NOT NULL,
+            kepala_desa VARCHAR(150) NOT NULL,
+            alamat VARCHAR(255) NOT NULL,
+            email VARCHAR(150) NOT NULL,
+            telepon VARCHAR(60) NOT NULL,
+            jam_kerja VARCHAR(120) NOT NULL,
+            visi TEXT,
+            deskripsi_wilayah TEXT
+        )
+    `);
+    const [rows] = await conn.query('SELECT id FROM pengaturan_desa WHERE id = 1 LIMIT 1');
+    if (rows.length === 0) {
+        await conn.query(
+            `INSERT INTO pengaturan_desa (id, nama, kepala_desa, alamat, email, telepon, jam_kerja, visi, deskripsi_wilayah)
+             VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                infoDesa.nama,
+                infoDesa.kepalaDesa,
+                infoDesa.alamat,
+                infoDesa.email,
+                infoDesa.telepon,
+                infoDesa.jamKerja,
+                infoDesa.visi,
+                infoDesa.wilayah.deskripsi
+            ]
+        );
+    }
+    pengaturanReady = true;
+}
+
+async function syncPengaturanDesa(conn = db, force = false) {
+    const now = Date.now();
+    if (!force && conn === db && now - lastPengaturanSyncAt < 30000 && pengaturanReady) {
+        return infoDesa;
+    }
+    try {
+        await ensurePengaturanTable(conn);
+        const [rows] = await conn.query('SELECT * FROM pengaturan_desa WHERE id = 1 LIMIT 1');
+        if (rows.length > 0) {
+            const cfg = rows[0];
+            if (cfg.nama) infoDesa.nama = cfg.nama;
+            if (cfg.kepala_desa) infoDesa.kepalaDesa = cfg.kepala_desa;
+            if (cfg.alamat) infoDesa.alamat = cfg.alamat;
+            if (cfg.email) infoDesa.email = cfg.email;
+            if (cfg.telepon) infoDesa.telepon = cfg.telepon;
+            if (cfg.jam_kerja) infoDesa.jamKerja = cfg.jam_kerja;
+            if (cfg.visi) infoDesa.visi = cfg.visi;
+            if (cfg.deskripsi_wilayah) infoDesa.wilayah.deskripsi = cfg.deskripsi_wilayah;
+            lastPengaturanSyncAt = now;
+        }
+    } catch (err) {}
+    return infoDesa;
+}
+
 let usersTableReady = false;
 
 async function ensureUsersTable(conn = db) {
@@ -282,6 +344,8 @@ async function verifyDatabaseConnection() {
         `);
         await ensureUsersTable(connection);
 
+        await ensurePengaturanTable(connection);
+        await syncPengaturanDesa(connection, true);
         await ensureDefaultKependudukan(connection);
         await ensureKeuanganTable(connection);
         await ensureBantuanTable(connection);
@@ -297,6 +361,8 @@ async function verifyDatabaseConnection() {
 
 module.exports = {
     db,
+    ensurePengaturanTable,
+    syncPengaturanDesa,
     ensureUsersTable,
     ensureSuratPengantarTable,
     ensureKependudukanTable,

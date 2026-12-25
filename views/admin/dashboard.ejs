@@ -169,6 +169,87 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         </a>
                     </div>
 
+                    <%
+                        const suratDisetujuiCount = daftarSurat.filter(s => s.status === 'Disetujui').length;
+                        const suratDitolakCount = daftarSurat.filter(s => s.status === 'Ditolak').length;
+                        const totalSuratCount = daftarSurat.length;
+                        const pctSuratAcc = totalSuratCount > 0 ? Math.round((suratDisetujuiCount / totalSuratCount) * 100) : 0;
+                        const pctSuratWait = totalSuratCount > 0 ? Math.round((suratMenunggu / totalSuratCount) * 100) : 0;
+                        const pctSuratTolak = totalSuratCount > 0 ? Math.max(0, 100 - pctSuratAcc - pctSuratWait) : 0;
+                    %>
+                    <!-- Analitik Utama Dashboard (Smooth Spline + Split Bar & Status) -->
+                    <div class="card pro-analytics-card mb-16">
+                        <div class="pro-analytics-top">
+                            <div class="pro-analytics-head">
+                                <div>
+                                    <h2 class="pro-analytics-title">Tren Layanan &amp; Aspirasi Masuk</h2>
+                                    <p class="pro-analytics-sub">Pergerakan harian pengajuan surat pengantar dan laporan warga dalam 7 hari terakhir.</p>
+                                </div>
+                                <span class="pro-analytics-pill" id="ov-period-pill">7 Hari Terakhir</span>
+                            </div>
+                            <div class="pro-spline-stage" id="ov-spline-chart"></div>
+                        </div>
+
+                        <div class="pro-analytics-split">
+                            <div class="pro-split-col">
+                                <div class="pro-split-head">
+                                    <div>
+                                        <h3 class="pro-split-title">Volume data per modul layanan</h3>
+                                        <p class="pro-split-sub">Perbandingan jumlah data tercatat pada masing-masing layanan desa.</p>
+                                    </div>
+                                </div>
+                                <div class="pro-vbar-stage" id="ov-module-vbars"></div>
+                            </div>
+
+                            <div class="pro-split-col pro-split-status">
+                                <div>
+                                    <div class="pro-split-head is-row">
+                                        <h3 class="pro-split-title">Status permohonan surat</h3>
+                                        <span class="pro-split-total">Total <strong><%= totalSuratCount %></strong></span>
+                                    </div>
+                                    <p class="pro-split-sub">Rincian seluruh pengajuan surat warga masuk.</p>
+
+                                    <div class="pro-status-list">
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Disetujui (ACC)</span>
+                                                <span class="pro-status-val"><strong><%= suratDisetujuiCount %></strong> permohonan (<%= pctSuratAcc %>%)</span>
+                                            </div>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-emerald" data-bar-width="<%= pctSuratAcc %>"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Menunggu Verifikasi</span>
+                                                <span class="pro-status-val"><strong><%= suratMenunggu %></strong> permohonan (<%= pctSuratWait %>%)</span>
+                                            </div>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-forest" data-bar-width="<%= pctSuratWait %>"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Ditolak</span>
+                                                <span class="pro-status-val"><strong><%= suratDitolakCount %></strong> permohonan (<%= pctSuratTolak %>%)</span>
+                                            </div>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-amber" data-bar-width="<%= pctSuratTolak %>"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="pro-split-foot">
+                                    <span>Kelola verifikasi &amp; tanda tangan PDF</span>
+                                    <a href="/admin/surat-pengantar" class="pro-foot-link">Buka daftar permohonan</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Aksi Cepat Menu Halaman -->
                     <div class="card mb-16">
                         <div class="card-header">
@@ -299,46 +380,75 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         </div>
                     </div>
 
-                    <div class="pop-charts-grid">
-                        <div class="pop-chart-box">
-                            <div class="pop-chart-head">
-                                <h3>Distribusi Penduduk per Dusun</h3>
-                                <div class="pop-legend-inline">
-                                    <span><i class="pop-dot is-male"></i> Laki-laki</span>
-                                    <span><i class="pop-dot is-female"></i> Perempuan</span>
+                    <div class="pro-analytics-card pro-analytics-embedded">
+                        <div class="pro-analytics-top">
+                            <div class="pro-analytics-head">
+                                <div>
+                                    <h3 class="pro-split-title">Kurva distribusi kelompok usia &amp; keluarga</h3>
+                                    <p class="pro-split-sub">Profil demografi penduduk dari usia balita hingga lansia beserta jumlah kepala keluarga.</p>
                                 </div>
+                                <span class="pro-analytics-pill" id="pop-age-total-badge">0 jiwa terdata</span>
                             </div>
-                            <div class="pop-dusun-bars" id="pop-dusun-bars"></div>
+                            <div class="pro-spline-stage" id="pop-spline-chart"></div>
                         </div>
 
-                        <div class="pop-chart-box">
-                            <div class="pop-chart-head">
-                                <h3>Grafik Garis Jenis Kelamin</h3>
-                                <span class="badge" id="pop-sex-ratio">Rasio 100</span>
+                        <div class="pro-analytics-split">
+                            <div class="pro-split-col">
+                                <div class="pro-split-head">
+                                    <div>
+                                        <h3 class="pro-split-title">Penduduk per wilayah dusun</h3>
+                                        <p class="pro-split-sub">Perbandingan jumlah warga dan kepala keluarga pada masing-masing dusun.</p>
+                                    </div>
+                                </div>
+                                <div class="pro-vbar-stage" id="pop-dusun-vbars"></div>
                             </div>
-                            <div class="stat-line-chart-wrap" id="pop-gender-line"></div>
-                            <div class="stat-line-legend">
-                                <div class="pop-legend-row">
-                                    <span class="pop-legend-name"><i class="pop-dot is-male"></i> Laki-laki</span>
-                                    <strong id="pop-legend-laki">0 (0%)</strong>
-                                </div>
-                                <div class="pop-legend-row">
-                                    <span class="pop-legend-name"><i class="pop-dot is-female"></i> Perempuan</span>
-                                    <strong id="pop-legend-perempuan">0 (0%)</strong>
-                                </div>
-                                <div class="pop-legend-row is-total">
-                                    <span class="pop-legend-name">Selisih</span>
-                                    <strong id="pop-legend-diff">0 jiwa</strong>
-                                </div>
-                            </div>
-                        </div>
 
-                        <div class="pop-chart-box">
-                            <div class="pop-chart-head">
-                                <h3>Kelompok Usia Penduduk</h3>
-                                <span class="badge badge-primary" id="pop-age-total-badge">0 jiwa</span>
+                            <div class="pro-split-col pro-split-status">
+                                <div>
+                                    <div class="pro-split-head is-row">
+                                        <h3 class="pro-split-title">Komposisi penduduk</h3>
+                                        <span class="pro-split-total">Total <strong id="pop-status-total">0</strong></span>
+                                    </div>
+                                    <p class="pro-split-sub">Rincian proporsi jenis kelamin dan kelompok usia produktif.</p>
+
+                                    <div class="pro-status-list">
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Laki-laki</span>
+                                                <span class="pro-status-val" id="pop-legend-laki"><strong>0</strong> jiwa (0%)</span>
+                                            </div>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-emerald" id="pop-bar-laki"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Perempuan</span>
+                                                <span class="pro-status-val" id="pop-legend-perempuan"><strong>0</strong> jiwa (0%)</span>
+                                            </div>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-forest" id="pop-bar-perempuan"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Usia Produktif (18–59 th)</span>
+                                                <span class="pro-status-val" id="pop-legend-produktif"><strong>0</strong> jiwa (0%)</span>
+                                            </div>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-amber" id="pop-bar-produktif"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="pro-split-foot">
+                                    <span>Rasio jenis kelamin &amp; selisih</span>
+                                    <strong class="pro-foot-accent" id="pop-sex-ratio">Rasio 100 · Selisih 0 jiwa</strong>
+                                </div>
                             </div>
-                            <div class="pop-age-bars" id="pop-age-bars"></div>
                         </div>
                     </div>
 
@@ -470,101 +580,75 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         </div>
                     </div>
 
-                    <!-- 3 Grafik Visual Keuangan Desa -->
-                    <div class="card">
-                        <div class="card-header">
-                            <div>
-                                <h2 class="card-title">
-                                    <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'chart' }) %></span>
-                                    Grafik Visualisasi Dana Masuk &amp; Keluar
-                                </h2>
-                                <p class="card-subtitle">Proporsi arus kas, sumber pemasukan, dan realisasi pengeluaran berdasarkan kategori.</p>
+                    <!-- Analitik Visual Keuangan Desa (Smooth Spline + Split Bar & Status) -->
+                    <div class="card pro-analytics-card">
+                        <div class="pro-analytics-top">
+                            <div class="pro-analytics-head">
+                                <div>
+                                    <h2 class="pro-analytics-title">Tren Arus Kas Desa</h2>
+                                    <p class="pro-analytics-sub">Pergerakan nominal transaksi dana desa harian pada rentang 7 hari terakhir.</p>
+                                </div>
+                                <span class="pro-analytics-pill" id="fin-period-pill"><%= daftarKeuangan.length %> transaksi tercatat</span>
                             </div>
-                            <span class="badge badge-primary"><%= daftarKeuangan.length %> transaksi tercatat</span>
+                            <div class="pro-spline-stage" id="fin-spline-chart"></div>
                         </div>
 
-                        <div class="pop-charts-grid mb-0">
-                            <!-- Grafik 1: Grafik Garis Statistik Arus Kas -->
-                            <div class="pop-chart-box">
-                                <div class="pop-chart-head">
-                                    <h3>Tren Garis Arus Kas</h3>
-                                    <span class="badge <%= saldoKasDesa >= 0 ? 'badge-success' : 'badge-danger' %>">
-                                        <%= saldoKasDesa >= 0 ? 'Surplus' : 'Defisit' %>
-                                    </span>
-                                </div>
-                                <div class="stat-line-chart-wrap" id="fin-cashflow-line"></div>
-                                <div class="stat-line-legend">
-                                    <div class="pop-legend-row">
-                                        <span class="pop-legend-name"><i class="pop-dot is-male"></i> Masuk</span>
-                                        <strong><%= pctMasuk.replace('.', ',') %>%</strong>
-                                    </div>
-                                    <div class="pop-legend-row">
-                                        <span class="pop-legend-name"><i class="pop-dot is-danger-dot"></i> Keluar</span>
-                                        <strong><%= pctKeluar.replace('.', ',') %>%</strong>
-                                    </div>
-                                    <div class="pop-legend-row is-total">
-                                        <span class="pop-legend-name">Serapan / Arus</span>
-                                        <strong><%= serapanPct.replace('.', ',') %>% · <%= formatRp(totalArusKas) %></strong>
+                        <div class="pro-analytics-split">
+                            <div class="pro-split-col">
+                                <div class="pro-split-head">
+                                    <div>
+                                        <h3 class="pro-split-title">Realisasi dana per kategori</h3>
+                                        <p class="pro-split-sub">Perbandingan nominal terbesar pada masing-masing sumber dan alokasi anggaran.</p>
                                     </div>
                                 </div>
+                                <div class="pro-vbar-stage" id="fin-cat-vbars"></div>
                             </div>
 
-                            <!-- Grafik 2: Batang Sumber Dana Masuk per Kategori -->
-                            <div class="pop-chart-box">
-                                <div class="pop-chart-head">
-                                    <h3>Grafik Sumber Dana Masuk</h3>
-                                    <span class="badge badge-success"><%= listKategoriMasuk.length %> sumber</span>
-                                </div>
-                                <% if (listKategoriMasuk.length > 0) { %>
-                                    <div class="pop-age-bars">
-                                        <% listKategoriMasuk.forEach(function(entry) {
-                                            const kat = entry[0];
-                                            const nilai = entry[1];
-                                            const pct = totalDanaMasuk > 0 ? ((nilai / totalDanaMasuk) * 100) : 0;
-                                        %>
-                                            <div class="pop-age-item">
-                                                <div class="pop-age-meta">
-                                                    <span><%= kat %></span>
-                                                    <strong><%= formatRp(nilai) %> <small>(<%= pct.toFixed(1).replace('.', ',') %>%)</small></strong>
-                                                </div>
-                                                <div class="pop-bar-track">
-                                                    <span class="pop-bar-fill is-male" data-bar-width="<%= pct.toFixed(1) %>"></span>
-                                                </div>
-                                            </div>
-                                        <% }); %>
+                            <div class="pro-split-col pro-split-status">
+                                <div>
+                                    <div class="pro-split-head is-row">
+                                        <h3 class="pro-split-title">Status arus kas</h3>
+                                        <span class="pro-split-total">Total <strong><%= daftarKeuangan.length %></strong></span>
                                     </div>
-                                <% } else { %>
-                                    <p class="empty-text">Belum ada data pemasukan untuk ditampilkan pada grafik.</p>
-                                <% } %>
-                            </div>
+                                    <p class="pro-split-sub">Rincian seluruh pemasukan, pengeluaran, dan tingkat serapan kas.</p>
 
-                            <!-- Grafik 3: Batang Alokasi Dana Keluar per Kategori -->
-                            <div class="pop-chart-box">
-                                <div class="pop-chart-head">
-                                    <h3>Grafik Alokasi Dana Keluar</h3>
-                                    <span class="badge badge-danger"><%= listKategoriKeluar.length %> bidang</span>
-                                </div>
-                                <% if (listKategoriKeluar.length > 0) { %>
-                                    <div class="pop-age-bars">
-                                        <% listKategoriKeluar.forEach(function(entry) {
-                                            const kat = entry[0];
-                                            const nilai = entry[1];
-                                            const pct = totalDanaKeluar > 0 ? ((nilai / totalDanaKeluar) * 100) : 0;
-                                        %>
-                                            <div class="pop-age-item">
-                                                <div class="pop-age-meta">
-                                                    <span><%= kat %></span>
-                                                    <strong><%= formatRp(nilai) %> <small>(<%= pct.toFixed(1).replace('.', ',') %>%)</small></strong>
-                                                </div>
-                                                <div class="pop-bar-track">
-                                                    <span class="pop-bar-fill is-danger-fill" data-bar-width="<%= pct.toFixed(1) %>"></span>
-                                                </div>
+                                    <div class="pro-status-list">
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Dana Masuk (<%= countMasuk %> transaksi)</span>
+                                                <span class="pro-status-val"><strong><%= formatRp(totalDanaMasuk) %></strong> (<%= totalArusKas > 0 ? Math.round(pctMasukNum) : 0 %>%)</span>
                                             </div>
-                                        <% }); %>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-emerald" data-bar-width="<%= totalArusKas > 0 ? pctMasuk : '0' %>"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Dana Keluar (<%= countKeluar %> transaksi)</span>
+                                                <span class="pro-status-val"><strong><%= formatRp(totalDanaKeluar) %></strong> (<%= totalArusKas > 0 ? Math.round(pctKeluarNum) : 0 %>%)</span>
+                                            </div>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-forest" data-bar-width="<%= totalArusKas > 0 ? pctKeluar : '0' %>"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Serapan Anggaran</span>
+                                                <span class="pro-status-val"><strong><%= serapanPct.replace('.', ',') %>%</strong> terealisasi</span>
+                                            </div>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-amber" data-bar-width="<%= serapanPct %>"></span>
+                                            </div>
+                                        </div>
                                     </div>
-                                <% } else { %>
-                                    <p class="empty-text">Belum ada data pengeluaran untuk ditampilkan pada grafik.</p>
-                                <% } %>
+                                </div>
+
+                                <div class="pro-split-foot">
+                                    <span>Saldo kas desa tersedia</span>
+                                    <strong class="pro-foot-accent"><%= (saldoKasDesa < 0 ? '- ' : '') + formatRp(saldoKasDesa) %> (<%= saldoKasDesa >= 0 ? 'Surplus' : 'Defisit' %>)</strong>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -776,95 +860,79 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                         </div>
                     </div>
 
-                    <!-- 3 Grafik Distribusi Penerima Bantuan -->
-                    <div class="card">
-                        <div class="card-header">
-                            <div>
-                                <h2 class="card-title">
-                                    <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'chart' }) %></span>
-                                    Grafik Distribusi Warga Penerima Bantuan
-                                </h2>
-                                <p class="card-subtitle">Proporsi realisasi penyaluran, kategori kerentanan warga, dan sebaran wilayah dusun.</p>
+                    <!-- Analitik Distribusi Penerima Bantuan (Smooth Spline + Split Bar & Status) -->
+                    <%
+                        const topDusunEntry = listDusunBantuan.length > 0 ? listDusunBantuan[0] : ['Dusun Balisari', 0];
+                        const topDusunPct = totalBantuanCount > 0 ? ((topDusunEntry[1] / totalBantuanCount) * 100) : 0;
+                    %>
+                    <div class="card pro-analytics-card">
+                        <div class="pro-analytics-top">
+                            <div class="pro-analytics-head">
+                                <div>
+                                    <h2 class="pro-analytics-title">Tren Pendataan &amp; Penyaluran Bantuan</h2>
+                                    <p class="pro-analytics-sub">Jumlah warga penerima bantuan sosial yang didata per hari dalam 7 hari terakhir.</p>
+                                </div>
+                                <span class="pro-analytics-pill" id="aid-period-pill"><%= totalBantuanCount %> keluarga/warga</span>
                             </div>
-                            <span class="badge badge-primary"><%= totalBantuanCount %> keluarga/warga</span>
+                            <div class="pro-spline-stage" id="aid-spline-chart"></div>
                         </div>
 
-                        <div class="pop-charts-grid mb-0">
-                            <!-- Grafik 1: Grafik Garis Statistik Penyaluran Bantuan -->
-                            <div class="pop-chart-box">
-                                <div class="pop-chart-head">
-                                    <h3>Tren Garis Penyaluran</h3>
-                                    <span class="badge badge-success"><%= pctSalurNum.toFixed(0) %>% selesai</span>
-                                </div>
-                                <div class="stat-line-chart-wrap" id="aid-status-line"></div>
-                                <div class="stat-line-legend">
-                                    <div class="pop-legend-row">
-                                        <span class="pop-legend-name"><i class="pop-dot is-male"></i> Tersalurkan</span>
-                                        <strong><%= bantuanTersalurkan %> (<%= pctSalurNum.toFixed(1).replace('.', ',') %>%)</strong>
-                                    </div>
-                                    <div class="pop-legend-row">
-                                        <span class="pop-legend-name"><i class="pop-dot is-female"></i> Menunggu</span>
-                                        <strong><%= bantuanMenunggu %> (<%= pctMenungguNum.toFixed(1).replace('.', ',') %>%)</strong>
+                        <div class="pro-analytics-split">
+                            <div class="pro-split-col">
+                                <div class="pro-split-head">
+                                    <div>
+                                        <h3 class="pro-split-title">Penerima per kriteria warga</h3>
+                                        <p class="pro-split-sub">Perbandingan jumlah penerima bantuan berdasarkan kategori kerentanan.</p>
                                     </div>
                                 </div>
+                                <div class="pro-vbar-stage" id="aid-kriteria-vbars"></div>
                             </div>
 
-                            <!-- Grafik 2: Batang Kriteria Warga Membutuhkan -->
-                            <div class="pop-chart-box">
-                                <div class="pop-chart-head">
-                                    <h3>Berdasarkan Kriteria Warga</h3>
-                                    <span class="badge badge-primary"><%= listKriteria.length %> kriteria</span>
-                                </div>
-                                <% if (listKriteria.length > 0) { %>
-                                    <div class="pop-age-bars">
-                                        <% listKriteria.forEach(function(entry) {
-                                            const label = entry[0];
-                                            const count = entry[1];
-                                            const pct = totalBantuanCount > 0 ? ((count / totalBantuanCount) * 100) : 0;
-                                        %>
-                                            <div class="pop-age-item">
-                                                <div class="pop-age-meta">
-                                                    <span><%= label %></span>
-                                                    <strong><%= count %> warga <small>(<%= pct.toFixed(1).replace('.', ',') %>%)</small></strong>
-                                                </div>
-                                                <div class="pop-bar-track">
-                                                    <span class="pop-bar-fill is-male" data-bar-width="<%= pct.toFixed(1) %>"></span>
-                                                </div>
-                                            </div>
-                                        <% }); %>
+                            <div class="pro-split-col pro-split-status">
+                                <div>
+                                    <div class="pro-split-head is-row">
+                                        <h3 class="pro-split-title">Status penyaluran</h3>
+                                        <span class="pro-split-total">Total <strong><%= totalBantuanCount %></strong></span>
                                     </div>
-                                <% } else { %>
-                                    <p class="empty-text">Belum ada data kriteria penerima bantuan.</p>
-                                <% } %>
-                            </div>
+                                    <p class="pro-split-sub">Rincian progres realisasi bantuan kepada warga terdata.</p>
 
-                            <!-- Grafik 3: Batang Sebaran per Dusun -->
-                            <div class="pop-chart-box">
-                                <div class="pop-chart-head">
-                                    <h3>Sebaran per Wilayah Dusun</h3>
-                                    <span class="badge"><%= listDusunBantuan.length %> dusun</span>
-                                </div>
-                                <% if (listDusunBantuan.length > 0) { %>
-                                    <div class="pop-age-bars">
-                                        <% listDusunBantuan.forEach(function(entry) {
-                                            const label = entry[0];
-                                            const count = entry[1];
-                                            const pct = totalBantuanCount > 0 ? ((count / totalBantuanCount) * 100) : 0;
-                                        %>
-                                            <div class="pop-age-item">
-                                                <div class="pop-age-meta">
-                                                    <span><%= label %></span>
-                                                    <strong><%= count %> warga <small>(<%= pct.toFixed(1).replace('.', ',') %>%)</small></strong>
-                                                </div>
-                                                <div class="pop-bar-track">
-                                                    <span class="pop-bar-fill is-female" data-bar-width="<%= pct.toFixed(1) %>"></span>
-                                                </div>
+                                    <div class="pro-status-list">
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Sudah Tersalurkan</span>
+                                                <span class="pro-status-val"><strong><%= bantuanTersalurkan %></strong> warga (<%= Math.round(pctSalurNum) %>%)</span>
                                             </div>
-                                        <% }); %>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-emerald" data-bar-width="<%= pctSalurNum.toFixed(1) %>"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Dominasi Wilayah (<%= topDusunEntry[0] %>)</span>
+                                                <span class="pro-status-val"><strong><%= topDusunEntry[1] %></strong> warga (<%= Math.round(topDusunPct) %>%)</span>
+                                            </div>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-forest" data-bar-width="<%= topDusunPct.toFixed(1) %>"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="pro-status-item">
+                                            <div class="pro-status-meta">
+                                                <span class="pro-status-label">Belum Tersalurkan</span>
+                                                <span class="pro-status-val"><strong><%= bantuanMenunggu %></strong> warga (<%= Math.round(pctMenungguNum) %>%)</span>
+                                            </div>
+                                            <div class="pro-status-track">
+                                                <span class="pro-status-fill is-amber" data-bar-width="<%= pctMenungguNum.toFixed(1) %>"></span>
+                                            </div>
+                                        </div>
                                     </div>
-                                <% } else { %>
-                                    <p class="empty-text">Belum ada data sebaran dusun.</p>
-                                <% } %>
+                                </div>
+
+                                <div class="pro-split-foot">
+                                    <span>Total anggaran bantuan sosial</span>
+                                    <strong class="pro-foot-accent"><%= formatRp(totalNilaiBantuan) %></strong>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -2010,91 +2078,365 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
     <script src="/js/gallery-upload.js?v=20261207-1" defer></script>
 <% } %>
 <script>
-    // Helper global: Grafik Garis Statistik SVG (Multi-Series Line & Area Chart)
-    window.renderStatLineChart = (container, config) => {
-        if (!container) return;
-        const labels = Array.isArray(config.labels) && config.labels.length ? config.labels : ['Awal', 'Saat Ini'];
-        const series = Array.isArray(config.series) ? config.series : [];
-        const fmtVal = config.formatVal || (v => Number(v || 0).toLocaleString('id-ID'));
-
-        const W = 360, H = 154;
-        const padL = 42, padR = 16, padT = 16, padB = 28;
-        const plotW = W - padL - padR;
-        const plotH = H - padT - padB;
-
-        const allVals = series.flatMap(s => s.values || []);
-        const rawMax = Math.max(1, ...allVals);
-        const maxVal = rawMax <= 5 ? Math.ceil(rawMax) : Math.ceil(rawMax * 1.15);
-
-        const xAt = idx => {
-            if (labels.length === 1) return padL + plotW / 2;
-            return padL + (idx / (labels.length - 1)) * plotW;
-        };
-        const yAt = val => padT + plotH - (Math.max(0, Number(val) || 0) / maxVal) * plotH;
-
-        const uid = 'slc_' + Math.random().toString(36).slice(2, 8);
-        const gridTicks = [0, 0.5, 1];
-        const shortNum = n => {
-            if (n >= 1000000000) return (n / 1000000000).toFixed(1).replace('.0', '') + 'M';
-            if (n >= 1000000) return (n / 1000000).toFixed(1).replace('.0', '') + 'jt';
-            if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'rb';
-            return String(Math.round(n));
+    // Helper global Analitik Modern: Smooth Monotone Cubic Area Spline & Rounded Vertical Column Chart
+    (() => {
+        const HARI_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        const BULAN_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const BULAN_MAP = {
+            januari: 0, jan: 0,
+            februari: 1, feb: 1,
+            maret: 2, mar: 2,
+            april: 3, apr: 3,
+            mei: 4, may: 4,
+            juni: 5, jun: 5,
+            juli: 6, jul: 6,
+            agustus: 7, agu: 7, agt: 7, aug: 7,
+            september: 8, sep: 8, sept: 8,
+            oktober: 9, okt: 9, oct: 9,
+            november: 10, nov: 10, nop: 10,
+            desember: 11, des: 11, dec: 11
         };
 
-        const defs = series.map((s, si) => `
-            <linearGradient id="${uid}_g${si}" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="${s.color}" stop-opacity="0.22"/>
-                <stop offset="100%" stop-color="${s.color}" stop-opacity="0.01"/>
-            </linearGradient>
-        `).join('');
+        const escHtml = str => String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
 
-        const gridSvg = gridTicks.map(t => {
-            const val = maxVal * t;
-            const y = yAt(val).toFixed(1);
-            return `
-                <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="slc-grid"/>
-                <text x="${padL - 7}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" class="slc-axis-y">${shortNum(val)}</text>
-            `;
-        }).join('');
+        const shortAxisNum = n => {
+            const abs = Math.abs(n);
+            if (abs >= 1000000000) return (n / 1000000000).toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' M';
+            if (abs >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '').replace('.', ',') + ' jt';
+            if (abs >= 10000) return (n / 1000).toFixed(0) + ' rb';
+            return Math.round(n).toLocaleString('id-ID');
+        };
 
-        const xAxisSvg = labels.map((lbl, idx) => {
-            const shortLbl = String(lbl).length > 13 ? String(lbl).slice(0, 12) + '…' : String(lbl);
-            return `<text x="${xAt(idx).toFixed(1)}" y="${H - 7}" text-anchor="middle" class="slc-axis-x">${shortLbl}</text>`;
-        }).join('');
+        const computeNiceScale = (rawMax, intervals = 4) => {
+            const safeMax = Number(rawMax) || 0;
+            if (safeMax <= 0) {
+                const step = 10;
+                const ticks = Array.from({ length: intervals + 1 }, (_, i) => i * step);
+                return { max: intervals * step, step, ticks };
+            }
+            const targetStep = (safeMax * 1.1) / intervals;
+            const mag = Math.pow(10, Math.floor(Math.log10(Math.max(1e-9, targetStep))));
+            const norm = targetStep / mag;
+            const mult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+            const step = Math.max(1, Math.ceil(mult * mag));
+            const max = step * intervals;
+            const ticks = Array.from({ length: intervals + 1 }, (_, i) => i * step);
+            return { max, step, ticks };
+        };
 
-        const seriesSvg = series.map((s, si) => {
-            const vals = s.values || [];
-            if (!vals.length) return '';
-            const pts = vals.map((v, i) => ({ x: xAt(i), y: yAt(v), v }));
-            const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        // Fritsch–Carlson monotone cubic Hermite spline (tanpa overshoot negatif pada baseline 0)
+        const buildMonotoneSpline = pts => {
+            const n = pts.length;
+            if (!n) return '';
+            if (n === 1) return `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+            if (n === 2) {
+                const h = (pts[1].x - pts[0].x) / 3;
+                return `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)} C${(pts[0].x + h).toFixed(1)},${pts[0].y.toFixed(1)} ${(pts[1].x - h).toFixed(1)},${pts[1].y.toFixed(1)} ${pts[1].x.toFixed(1)},${pts[1].y.toFixed(1)}`;
+            }
+
+            const dx = new Array(n - 1);
+            const d = new Array(n - 1);
+            for (let i = 0; i < n - 1; i++) {
+                dx[i] = Math.max(1e-6, pts[i + 1].x - pts[i].x);
+                d[i] = (pts[i + 1].y - pts[i].y) / dx[i];
+            }
+
+            const m = new Array(n);
+            m[0] = d[0];
+            m[n - 1] = d[n - 2];
+            for (let i = 1; i < n - 1; i++) {
+                if (d[i - 1] * d[i] <= 0) {
+                    m[i] = 0;
+                } else {
+                    m[i] = (d[i - 1] + d[i]) / 2;
+                }
+            }
+
+            for (let i = 0; i < n - 1; i++) {
+                if (d[i] === 0) {
+                    m[i] = 0;
+                    m[i + 1] = 0;
+                } else {
+                    const a = m[i] / d[i];
+                    const b = m[i + 1] / d[i];
+                    const h = Math.hypot(a, b);
+                    if (h > 3) {
+                        const t = 3 / h;
+                        m[i] = t * a * d[i];
+                        m[i + 1] = t * b * d[i];
+                    }
+                }
+            }
+
+            let path = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+            for (let i = 0; i < n - 1; i++) {
+                const h = dx[i] / 3;
+                const cp1x = pts[i].x + h;
+                const cp1y = pts[i].y + m[i] * h;
+                const cp2x = pts[i + 1].x - h;
+                const cp2y = pts[i + 1].y - m[i + 1] * h;
+                path += ` C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${pts[i + 1].x.toFixed(1)},${pts[i + 1].y.toFixed(1)}`;
+            }
+            return path;
+        };
+
+        const parseFlexibleDate = raw => {
+            if (!raw) return null;
+            const s = String(raw).trim();
+            if (!s) return null;
+
+            // Format ISO YYYY-MM-DD
+            const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (iso) {
+                const dt = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+                return Number.isNaN(dt.getTime()) ? null : dt;
+            }
+
+            // Format Indonesia: "25 Desember 2026" atau "Sabtu, 25 Desember 2026"
+            const cleaned = s.replace(/^[a-zA-Z]+,\s*/, '');
+            const idMatch = cleaned.match(/(\d{1,2})\s+([a-zA-Z]+)\s+(\d{4})/);
+            if (idMatch) {
+                const day = Number(idMatch[1]);
+                const mon = BULAN_MAP[idMatch[2].toLowerCase()];
+                const yr = Number(idMatch[3]);
+                if (mon !== undefined) {
+                    const dt = new Date(yr, mon, day);
+                    return Number.isNaN(dt.getTime()) ? null : dt;
+                }
+            }
+
+            // Format DD/MM/YYYY atau DD-MM-YYYY
+            const dmy = cleaned.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (dmy) {
+                const dt = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+                return Number.isNaN(dt.getTime()) ? null : dt;
+            }
+            return null;
+        };
+
+        const dayKey = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        const fmtDayLabel = dt => `${HARI_SHORT[dt.getDay()]}, ${dt.getDate()} ${BULAN_SHORT[dt.getMonth()]}`;
+
+        window.build7DaySeries = (items, dateSelector, valSelector) => {
+            const list = Array.isArray(items) ? items : [];
+            const getDate = dateSelector || (it => it && it.tanggal);
+            const getVal = valSelector || (() => 1);
+
+            const parsed = [];
+            list.forEach(it => {
+                const dt = parseFlexibleDate(getDate(it));
+                if (dt) {
+                    dt.setHours(0, 0, 0, 0);
+                    parsed.push({ dt, val: Number(getVal(it)) || 0 });
+                }
+            });
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const minTodayWin = new Date(today);
+            minTodayWin.setDate(today.getDate() - 6);
+
+            let anchor = today;
+            const hasRecent = parsed.some(p => p.dt >= minTodayWin && p.dt <= today);
+            if (!hasRecent && parsed.length > 0) {
+                // Jangkar pada tanggal data terbaru agar riwayat yang ada tetap tervisualisasi pada kurva 7 hari
+                anchor = parsed.reduce((latest, p) => (p.dt > latest ? p.dt : latest), parsed[0].dt);
+            }
+
+            const buckets = new Map();
+            const labels = [];
+            const keys = [];
+            for (let offset = 6; offset >= 0; offset--) {
+                const d = new Date(anchor);
+                d.setDate(anchor.getDate() - offset);
+                const k = dayKey(d);
+                keys.push(k);
+                labels.push(fmtDayLabel(d));
+                buckets.set(k, 0);
+            }
+
+            parsed.forEach(p => {
+                const k = dayKey(p.dt);
+                if (buckets.has(k)) {
+                    buckets.set(k, buckets.get(k) + p.val);
+                }
+            });
+
+            const values = keys.map(k => buckets.get(k) || 0);
+            const rangeText = `${labels[0]} – ${labels[labels.length - 1]}`;
+            return { labels, values, rangeText };
+        };
+
+        window.renderSmoothAreaChart = (container, config = {}) => {
+            if (!container) return;
+            const labels = Array.isArray(config.labels) && config.labels.length ? config.labels : ['-', '-'];
+            const values = (Array.isArray(config.values) ? config.values : []).map(v => Math.max(0, Number(v) || 0));
+            const fmtVal = config.formatVal || (v => Number(v || 0).toLocaleString('id-ID'));
+            const strokeColor = config.color || '#1f6a4e';
+
+            const W = 940;
+            const H = 236;
+            const padL = 46;
+            const padR = 26;
+            const padT = 16;
+            const padB = 34;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            const rawMax = values.length ? Math.max(...values) : 0;
+            const scale = computeNiceScale(rawMax, 4);
+
+            const xAt = idx => {
+                const innerPad = 14;
+                if (labels.length === 1) return padL + plotW / 2;
+                return padL + innerPad + (idx / (labels.length - 1)) * (plotW - innerPad * 2);
+            };
+            const yAt = val => padT + plotH - (Math.max(0, Number(val) || 0) / scale.max) * plotH;
+
+            const uid = 'spline_' + Math.random().toString(36).slice(2, 8);
+            const pts = labels.map((_, i) => ({ x: xAt(i), y: yAt(values[i] || 0), v: values[i] || 0 }));
+            const curvePath = buildMonotoneSpline(pts);
             const baseY = yAt(0).toFixed(1);
-            const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${baseY} L${pts[0].x.toFixed(1)},${baseY} Z`;
-            const dots = pts.map((p, i) => `
-                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#ffffff" stroke="${s.color}" stroke-width="2.4">
-                    <title>${s.name} (${labels[i]}): ${fmtVal(p.v)}</title>
+            const areaPath = pts.length
+                ? `${curvePath} L${pts[pts.length - 1].x.toFixed(1)},${baseY} L${pts[0].x.toFixed(1)},${baseY} Z`
+                : '';
+
+            const gridSvg = scale.ticks.map(tick => {
+                const y = yAt(tick).toFixed(1);
+                return `
+                    <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="pro-grid-line"/>
+                    <text x="${padL - 12}" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end" class="pro-axis-y">${shortAxisNum(tick)}</text>
+                `;
+            }).join('');
+
+            const xAxisSvg = labels.map((lbl, idx) => {
+                const text = String(lbl).length > 20 ? String(lbl).slice(0, 19) + '…' : String(lbl);
+                return `<text x="${xAt(idx).toFixed(1)}" y="${H - 7}" text-anchor="middle" class="pro-axis-x">${escHtml(text)}</text>`;
+            }).join('');
+
+            const dotsSvg = pts.map((p, i) => `
+                <circle class="pro-spline-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#ffffff" stroke="${strokeColor}" stroke-width="2.2">
+                    <title>${escHtml(labels[i])}: ${escHtml(fmtVal(p.v))}</title>
                 </circle>
             `).join('');
-            return `
-                <path d="${areaPath}" fill="url(#${uid}_g${si})"/>
-                <path d="${linePath}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                ${dots}
-            `;
-        }).join('');
 
-        container.innerHTML = `
-            <svg class="stat-line-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${config.ariaLabel || 'Grafik garis statistik'}">
-                <defs>${defs}</defs>
-                ${gridSvg}
-                ${seriesSvg}
-                ${xAxisSvg}
-            </svg>
-        `;
-    };
+            container.innerHTML = `
+                <svg class="pro-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escHtml(config.ariaLabel || 'Grafik kurva statistik')}">
+                    <defs>
+                        <linearGradient id="${uid}_grad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.17"/>
+                            <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"/>
+                        </linearGradient>
+                    </defs>
+                    ${gridSvg}
+                    <path d="${areaPath}" fill="url(#${uid}_grad)"/>
+                    <path d="${curvePath}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    ${dotsSvg}
+                    ${xAxisSvg}
+                </svg>
+            `;
+        };
+
+        window.renderVerticalBarChart = (container, config = {}) => {
+            if (!container) return;
+            const items = Array.isArray(config.items) && config.items.length
+                ? config.items
+                : [{ label: 'Belum ada data', value: 0 }];
+            const fmtVal = config.formatVal || (v => Number(v || 0).toLocaleString('id-ID'));
+            const palette = ['#12261e', '#23684d', '#7b9589', '#3b8266', '#95aba0'];
+
+            const W = 500;
+            const H = 208;
+            const padL = 42;
+            const padR = 16;
+            const padT = 14;
+            const padB = 34;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            const rawMax = Math.max(0, ...items.map(it => Number(it.value) || 0));
+            const scale = computeNiceScale(rawMax, 3);
+            const yAt = val => padT + plotH - (Math.max(0, Number(val) || 0) / scale.max) * plotH;
+            const baseY = yAt(0);
+
+            const slotW = plotW / items.length;
+            const barW = Math.min(50, Math.max(26, slotW * 0.34));
+
+            const gridSvg = scale.ticks.map(tick => {
+                const y = yAt(tick).toFixed(1);
+                return `
+                    <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" class="pro-grid-line"/>
+                    <text x="${padL - 10}" y="${(Number(y) + 4).toFixed(1)}" text-anchor="end" class="pro-axis-y">${shortAxisNum(tick)}</text>
+                `;
+            }).join('');
+
+            const barsSvg = items.map((it, idx) => {
+                const val = Math.max(0, Number(it.value) || 0);
+                const cx = padL + slotW * idx + slotW / 2;
+                const x = cx - barW / 2;
+                const topY = yAt(val);
+                const barH = Math.max(0, baseY - topY);
+                const color = it.color || palette[idx % palette.length];
+                const maxLblLen = items.length >= 5 ? 14 : (items.length === 4 ? 17 : 23);
+                const shortLbl = String(it.label || '').length > maxLblLen
+                    ? String(it.label).slice(0, maxLblLen - 1) + '…'
+                    : String(it.label || '');
+
+                let colSvg = '';
+                if (barH > 0.5) {
+                    const r = Math.min(6, barH / 2, barW / 2);
+                    const x0 = x.toFixed(1);
+                    const x1 = (x + barW).toFixed(1);
+                    const y0 = baseY.toFixed(1);
+                    const y1 = topY.toFixed(1);
+                    const yr = (topY + r).toFixed(1);
+                    const xL = (x + r).toFixed(1);
+                    const xR = (x + barW - r).toFixed(1);
+                    const d = `M${x0},${y0} L${x0},${yr} Q${x0},${y1} ${xL},${y1} L${xR},${y1} Q${x1},${y1} ${x1},${yr} L${x1},${y0} Z`;
+                    colSvg = `
+                        <path d="${d}" fill="${color}" class="pro-vbar-col">
+                            <title>${escHtml(it.label)}: ${escHtml(fmtVal(val))}</title>
+                        </path>
+                    `;
+                } else {
+                    colSvg = `
+                        <rect x="${x.toFixed(1)}" y="${(baseY - 2).toFixed(1)}" width="${barW.toFixed(1)}" height="2" rx="1" fill="#dce4e0" class="pro-vbar-col">
+                            <title>${escHtml(it.label)}: ${escHtml(fmtVal(0))}</title>
+                        </rect>
+                    `;
+                }
+
+                return `
+                    ${colSvg}
+                    <text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" class="pro-axis-x">${escHtml(shortLbl)}</text>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <svg class="pro-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escHtml(config.ariaLabel || 'Grafik batang perbandingan')}">
+                    ${gridSvg}
+                    ${barsSvg}
+                </svg>
+            `;
+        };
+    })();
 </script>
-<% if (activeSection === 'bantuan-desa') { %>
-<script id="aid-chart-json" type="application/json"><%- JSON.stringify({
-    dusun: dataPenduduk.map(d => d.dusun),
-    items: daftarBantuan.map(b => ({ dusun: b.dusun, status: b.status }))
+<% if (activeSection === 'ringkasan') { %>
+<script id="ov-chart-json" type="application/json"><%- JSON.stringify({
+    events: [
+        ...daftarSurat.map(s => ({ tanggal: s.tanggal || '' })),
+        ...daftarLaporan.map(l => ({ tanggal: l.tanggal || '' }))
+    ],
+    modules: [
+        { label: 'Permohonan Surat', value: daftarSurat.length },
+        { label: 'Laporan Warga', value: daftarLaporan.length },
+        { label: 'Bantuan Sosial', value: daftarBantuan.length },
+        { label: 'Layanan Kesehatan', value: daftarKesehatan.length }
+    ]
 }) %></script>
 <script>
     (() => {
@@ -2103,25 +2445,90 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
             el.style.width = `${w}%`;
         });
 
-        // Render Grafik Garis Statistik Penyaluran Bantuan per Dusun
-        const aidJsonEl = document.getElementById('aid-chart-json');
-        const aidChartEl = document.getElementById('aid-status-line');
-        if (aidJsonEl && aidChartEl && window.renderStatLineChart) {
-            const payload = JSON.parse(aidJsonEl.textContent);
-            const dusunSet = new Set(payload.dusun || []);
-            (payload.items || []).forEach(it => { if (it.dusun) dusunSet.add(it.dusun); });
-            const labels = Array.from(dusunSet);
-            const salurVals = labels.map(d => (payload.items || []).filter(i => i.dusun === d && i.status === 'Tersalurkan').length);
-            const tungguVals = labels.map(d => (payload.items || []).filter(i => i.dusun === d && i.status !== 'Tersalurkan').length);
-            window.renderStatLineChart(aidChartEl, {
-                labels: labels.length >= 2 ? labels : ['Baseline', ...(labels.length ? labels : ['Desa'])],
-                series: [
-                    { name: 'Tersalurkan', color: '#0f6848', values: labels.length >= 2 ? salurVals : [0, ...(salurVals.length ? salurVals : [0])] },
-                    { name: 'Menunggu', color: '#d99b16', values: labels.length >= 2 ? tungguVals : [0, ...(tungguVals.length ? tungguVals : [0])] }
-                ],
-                formatVal: v => `${v} warga`,
-                ariaLabel: 'Grafik garis realisasi penyaluran bantuan per dusun'
+        const jsonEl = document.getElementById('ov-chart-json');
+        if (!jsonEl) return;
+        const payload = JSON.parse(jsonEl.textContent);
+
+        const splineEl = document.getElementById('ov-spline-chart');
+        const pillEl = document.getElementById('ov-period-pill');
+        if (splineEl && window.build7DaySeries && window.renderSmoothAreaChart) {
+            const series7 = window.build7DaySeries(payload.events || [], it => it.tanggal, () => 1);
+            if (pillEl && series7.rangeText) pillEl.textContent = series7.rangeText;
+            window.renderSmoothAreaChart(splineEl, {
+                labels: series7.labels,
+                values: series7.values,
+                formatVal: v => `${v} aktivitas`,
+                ariaLabel: 'Tren aktivitas permohonan surat dan laporan warga 7 hari terakhir'
             });
+        }
+
+        const vbarEl = document.getElementById('ov-module-vbars');
+        if (vbarEl && window.renderVerticalBarChart) {
+            window.renderVerticalBarChart(vbarEl, {
+                items: payload.modules || [],
+                formatVal: v => `${v} data`,
+                ariaLabel: 'Perbandingan volume data per modul layanan desa'
+            });
+        }
+    })();
+</script>
+<% } %>
+<% if (activeSection === 'bantuan-desa') { %>
+<script id="aid-chart-json" type="application/json"><%- JSON.stringify({
+    items: daftarBantuan.map(b => ({
+        tanggal: b.tanggal || '',
+        kriteria: b.kriteria || 'Lainnya',
+        dusun: b.dusun || 'Lainnya',
+        status: b.status || 'Belum Tersalurkan'
+    }))
+}) %></script>
+<script>
+    (() => {
+        document.querySelectorAll('[data-bar-width]').forEach(el => {
+            const w = Number.parseFloat(el.getAttribute('data-bar-width')) || 0;
+            el.style.width = `${w}%`;
+        });
+
+        const aidJsonEl = document.getElementById('aid-chart-json');
+        if (aidJsonEl) {
+            const payload = JSON.parse(aidJsonEl.textContent);
+            const items = payload.items || [];
+            const splineEl = document.getElementById('aid-spline-chart');
+            const pillEl = document.getElementById('aid-period-pill');
+            if (splineEl && window.build7DaySeries && window.renderSmoothAreaChart) {
+                const series7 = window.build7DaySeries(items, it => it.tanggal, () => 1);
+                if (pillEl && series7.rangeText) pillEl.textContent = series7.rangeText;
+                window.renderSmoothAreaChart(splineEl, {
+                    labels: series7.labels,
+                    values: series7.values,
+                    formatVal: v => `${v} warga`,
+                    ariaLabel: 'Tren pendataan warga penerima bantuan 7 hari terakhir'
+                });
+            }
+
+            const vbarEl = document.getElementById('aid-kriteria-vbars');
+            if (vbarEl && window.renderVerticalBarChart) {
+                const kritMap = new Map();
+                items.forEach(it => {
+                    const k = it.kriteria || 'Lainnya';
+                    kritMap.set(k, (kritMap.get(k) || 0) + 1);
+                });
+                const computedKriteria = Array.from(kritMap.entries())
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 4)
+                    .map(([label, value]) => ({ label, value }));
+                const fallbackKriteria = [
+                    { label: 'Keluarga Pra-Sejahtera', value: 0 },
+                    { label: 'Lansia Tunggal', value: 0 },
+                    { label: 'Disabilitas / Sakit', value: 0 }
+                ];
+                const barItems = computedKriteria.length > 0 ? computedKriteria : fallbackKriteria;
+                window.renderVerticalBarChart(vbarEl, {
+                    items: barItems,
+                    formatVal: v => `${v} warga`,
+                    ariaLabel: 'Perbandingan jumlah penerima bantuan per kriteria warga'
+                });
+            }
         }
 
         const displayInput = document.getElementById('aid-nominal-display');
@@ -2150,58 +2557,61 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
 </script>
 <% } %>
 <% if (activeSection === 'keuangan') { %>
-<script id="fin-chart-json" type="application/json"><%- JSON.stringify(
-    daftarKeuangan.slice(0, 6).reverse().map(k => ({
-        tanggal: k.tanggal || '-',
+<script id="fin-chart-json" type="application/json"><%- JSON.stringify({
+    tx: daftarKeuangan.map(k => ({
+        tanggal: k.tanggal || '',
         tipe: k.tipe,
+        kategori: k.kategori || 'Lainnya',
         nominal: Number(k.nominal) || 0
     }))
-) %></script>
+}) %></script>
 <script>
     (() => {
-        // Render nilai lebar bar dari atribut data-*
         document.querySelectorAll('[data-bar-width]').forEach(el => {
             const w = Number.parseFloat(el.getAttribute('data-bar-width')) || 0;
             el.style.width = `${w}%`;
         });
 
-        // Render Grafik Garis Statistik Arus Kas (Dana Masuk vs Keluar)
         const finJsonEl = document.getElementById('fin-chart-json');
-        const finChartEl = document.getElementById('fin-cashflow-line');
-        if (finJsonEl && finChartEl && window.renderStatLineChart) {
-            const tx = JSON.parse(finJsonEl.textContent);
-            let labels = [];
-            let masukVals = [];
-            let keluarVals = [];
-            if (tx.length >= 2) {
-                let accMasuk = 0;
-                let accKeluar = 0;
-                tx.forEach((t, idx) => {
-                    if (t.tipe === 'masuk') accMasuk += t.nominal;
-                    else accKeluar += t.nominal;
-                    const shortDate = String(t.tanggal).split(' ').slice(0, 2).join(' ') || ('T' + (idx + 1));
-                    labels.push(shortDate);
-                    masukVals.push(accMasuk);
-                    keluarVals.push(accKeluar);
+        if (finJsonEl) {
+            const payload = JSON.parse(finJsonEl.textContent);
+            const txList = payload.tx || [];
+            const splineEl = document.getElementById('fin-spline-chart');
+            const pillEl = document.getElementById('fin-period-pill');
+            if (splineEl && window.build7DaySeries && window.renderSmoothAreaChart) {
+                const series7 = window.build7DaySeries(txList, it => it.tanggal, it => it.nominal);
+                if (pillEl && series7.rangeText) pillEl.textContent = series7.rangeText;
+                window.renderSmoothAreaChart(splineEl, {
+                    labels: series7.labels,
+                    values: series7.values,
+                    formatVal: v => 'Rp ' + Number(v || 0).toLocaleString('id-ID'),
+                    ariaLabel: 'Tren arus kas harian desa 7 hari terakhir'
                 });
-            } else if (tx.length === 1) {
-                labels = ['Awal', String(tx[0].tanggal).split(' ').slice(0, 2).join(' ') || 'Kini'];
-                masukVals = [0, tx[0].tipe === 'masuk' ? tx[0].nominal : 0];
-                keluarVals = [0, tx[0].tipe === 'keluar' ? tx[0].nominal : 0];
-            } else {
-                labels = ['Awal', 'Saat Ini'];
-                masukVals = [0, 0];
-                keluarVals = [0, 0];
             }
-            window.renderStatLineChart(finChartEl, {
-                labels,
-                series: [
-                    { name: 'Dana Masuk', color: '#0f6848', values: masukVals },
-                    { name: 'Dana Keluar', color: '#c23b2f', values: keluarVals }
-                ],
-                formatVal: v => 'Rp ' + Number(v || 0).toLocaleString('id-ID'),
-                ariaLabel: 'Grafik garis arus kas dana masuk dan keluar'
-            });
+
+            const vbarEl = document.getElementById('fin-cat-vbars');
+            if (vbarEl && window.renderVerticalBarChart) {
+                const catMap = new Map();
+                txList.forEach(it => {
+                    const k = it.kategori || 'Lainnya';
+                    catMap.set(k, (catMap.get(k) || 0) + (Number(it.nominal) || 0));
+                });
+                const computedCats = Array.from(catMap.entries())
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 4)
+                    .map(([label, value]) => ({ label, value }));
+                const fallbackCats = [
+                    { label: 'Dana Desa (APBN)', value: 0 },
+                    { label: 'Alokasi Dana Desa', value: 0 },
+                    { label: 'Pembangunan Desa', value: 0 }
+                ];
+                const barItems = computedCats.length > 0 ? computedCats : fallbackCats;
+                window.renderVerticalBarChart(vbarEl, {
+                    items: barItems,
+                    formatVal: v => 'Rp ' + Number(v || 0).toLocaleString('id-ID'),
+                    ariaLabel: 'Perbandingan realisasi dana per kategori'
+                });
+            }
         }
 
         // Format input nominal otomatis dengan pemisah ribuan (titik)
@@ -2586,13 +2996,16 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
         const elPctPerempuan = document.getElementById('pop-pct-perempuan');
         const elAvgKk = document.getElementById('pop-avg-kk');
 
-        const elDusunBars = document.getElementById('pop-dusun-bars');
-        const elGenderLine = document.getElementById('pop-gender-line');
+        const elSplineChart = document.getElementById('pop-spline-chart');
+        const elDusunVBars = document.getElementById('pop-dusun-vbars');
+        const elStatusTotal = document.getElementById('pop-status-total');
         const elSexRatio = document.getElementById('pop-sex-ratio');
         const elLegendLaki = document.getElementById('pop-legend-laki');
         const elLegendPerempuan = document.getElementById('pop-legend-perempuan');
-        const elLegendDiff = document.getElementById('pop-legend-diff');
-        const elAgeBars = document.getElementById('pop-age-bars');
+        const elLegendProduktif = document.getElementById('pop-legend-produktif');
+        const elBarLaki = document.getElementById('pop-bar-laki');
+        const elBarPerempuan = document.getElementById('pop-bar-perempuan');
+        const elBarProduktif = document.getElementById('pop-bar-produktif');
         const elAgeTotalBadge = document.getElementById('pop-age-total-badge');
 
         const recalc = () => {
@@ -2630,8 +3043,10 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
             });
 
             const totalJiwa = sumLaki + sumPerempuan;
+            const totalUsia = sumBalita + sumRemaja + sumDewasa + sumLansia;
             const pctLaki = totalJiwa > 0 ? ((sumLaki / totalJiwa) * 100) : 0;
             const pctPerempuan = totalJiwa > 0 ? ((sumPerempuan / totalJiwa) * 100) : 0;
+            const pctProduktif = totalUsia > 0 ? ((sumDewasa / totalUsia) * 100) : 0;
             const avgKk = sumKk > 0 ? (totalJiwa / sumKk).toFixed(1).replace('.', ',') : '0';
             const sexRatio = sumPerempuan > 0 ? Math.round((sumLaki / sumPerempuan) * 100) : 0;
 
@@ -2652,68 +3067,51 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
             document.getElementById('tfoot-lansia').textContent = fmt(sumLansia);
             document.getElementById('tfoot-total').textContent = fmt(totalJiwa) + ' jiwa';
 
-            const maxDusun = Math.max(1, ...dusunStats.map(d => d.total));
-            elDusunBars.innerHTML = dusunStats.map(d => {
-                const widthLaki = ((d.laki / maxDusun) * 100).toFixed(1);
-                const widthPerempuan = ((d.perempuan / maxDusun) * 100).toFixed(1);
-                const share = totalJiwa > 0 ? ((d.total / totalJiwa) * 100).toFixed(1).replace('.', ',') : '0';
-                return `
-                    <div class="pop-dusun-item">
-                        <div class="pop-dusun-meta">
-                            <strong>${d.name}</strong>
-                            <span><b>${fmt(d.total)}</b> jiwa (${share}%) · ${fmt(d.kk)} KK</span>
-                        </div>
-                        <div class="pop-bar-track" title="Laki-laki: ${fmt(d.laki)} | Perempuan: ${fmt(d.perempuan)}">
-                            <span class="pop-bar-fill is-male" style="width: ${widthLaki}%"></span>
-                            <span class="pop-bar-fill is-female" style="width: ${widthPerempuan}%"></span>
-                        </div>
-                        <div class="pop-dusun-sub">
-                            <span>L: ${fmt(d.laki)}</span>
-                            <span>P: ${fmt(d.perempuan)}</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            if (elGenderLine && window.renderStatLineChart) {
-                const lineLabels = dusunStats.map(d => d.name.replace(/^Dusun\s+/i, ''));
-                window.renderStatLineChart(elGenderLine, {
-                    labels: lineLabels.length >= 2 ? lineLabels : ['Baseline', ...lineLabels],
-                    series: [
-                        { name: 'Laki-laki', color: '#0f6848', values: lineLabels.length >= 2 ? dusunStats.map(d => d.laki) : [0, ...dusunStats.map(d => d.laki)] },
-                        { name: 'Perempuan', color: '#d99b16', values: lineLabels.length >= 2 ? dusunStats.map(d => d.perempuan) : [0, ...dusunStats.map(d => d.perempuan)] }
+            // 1. Top Smooth Spline Area Chart: Distribusi Kelompok Usia & KK
+            if (elSplineChart && window.renderSmoothAreaChart) {
+                window.renderSmoothAreaChart(elSplineChart, {
+                    labels: [
+                        'Balita (0–5 th)',
+                        'Anak & Remaja (6–17 th)',
+                        'Dewasa (18–59 th)',
+                        'Lansia (60+ th)',
+                        'Kepala Keluarga (KK)'
                     ],
-                    formatVal: v => `${fmt(v)} jiwa`,
-                    ariaLabel: 'Grafik garis perbandingan penduduk laki-laki dan perempuan per dusun'
+                    values: [sumBalita, sumRemaja, sumDewasa, sumLansia, sumKk],
+                    formatVal: v => `${fmt(v)} jiwa/KK`,
+                    ariaLabel: 'Kurva distribusi kelompok usia penduduk dan kepala keluarga'
                 });
             }
-            elSexRatio.textContent = `Rasio L/P: ${sexRatio}`;
-            elLegendLaki.textContent = `${fmt(sumLaki)} (${pctLaki.toFixed(1).replace('.', ',')}%)`;
-            elLegendPerempuan.textContent = `${fmt(sumPerempuan)} (${pctPerempuan.toFixed(1).replace('.', ',')}%)`;
-            elLegendDiff.textContent = `${fmt(Math.abs(sumLaki - sumPerempuan))} jiwa`;
+            if (elAgeTotalBadge) {
+                elAgeTotalBadge.textContent = `${fmt(totalUsia)} jiwa terdata`;
+            }
 
-            const totalUsia = sumBalita + sumRemaja + sumDewasa + sumLansia;
-            const ageGroups = [
-                { label: 'Balita (0–5 th)', count: sumBalita, cls: 'is-age-1' },
-                { label: 'Anak & Remaja (6–17 th)', count: sumRemaja, cls: 'is-age-2' },
-                { label: 'Dewasa (18–59 th)', count: sumDewasa, cls: 'is-age-3' },
-                { label: 'Lansia (60+ th)', count: sumLansia, cls: 'is-age-4' }
-            ];
-            elAgeTotalBadge.textContent = `${fmt(totalUsia)} jiwa terdata`;
-            elAgeBars.innerHTML = ageGroups.map(g => {
-                const pct = totalUsia > 0 ? ((g.count / totalUsia) * 100) : 0;
-                return `
-                    <div class="pop-age-item">
-                        <div class="pop-age-meta">
-                            <span>${g.label}</span>
-                            <strong>${fmt(g.count)} <small>(${pct.toFixed(1).replace('.', ',')}%)</small></strong>
-                        </div>
-                        <div class="pop-bar-track">
-                            <span class="pop-bar-fill ${g.cls}" style="width: ${pct.toFixed(1)}%"></span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            // 2. Bottom-Left Vertical Column Chart: Perbandingan per Dusun + KK
+            if (elDusunVBars && window.renderVerticalBarChart) {
+                const vbarItems = [
+                    ...dusunStats.map(d => ({ label: d.name, value: d.total })),
+                    { label: 'Kepala Keluarga (KK)', value: sumKk }
+                ];
+                window.renderVerticalBarChart(elDusunVBars, {
+                    items: vbarItems,
+                    formatVal: v => `${fmt(v)}`,
+                    ariaLabel: 'Perbandingan jumlah penduduk per dusun dan kepala keluarga'
+                });
+            }
+
+            // 3. Bottom-Right Progress Breakdown: Komposisi Penduduk
+            if (elStatusTotal) elStatusTotal.textContent = `${fmt(totalJiwa)} jiwa`;
+            if (elLegendLaki) elLegendLaki.innerHTML = `<strong>${fmt(sumLaki)}</strong> jiwa (${Math.round(pctLaki)}%)`;
+            if (elLegendPerempuan) elLegendPerempuan.innerHTML = `<strong>${fmt(sumPerempuan)}</strong> jiwa (${Math.round(pctPerempuan)}%)`;
+            if (elLegendProduktif) elLegendProduktif.innerHTML = `<strong>${fmt(sumDewasa)}</strong> jiwa (${Math.round(pctProduktif)}%)`;
+
+            if (elBarLaki) elBarLaki.style.width = `${pctLaki.toFixed(1)}%`;
+            if (elBarPerempuan) elBarPerempuan.style.width = `${pctPerempuan.toFixed(1)}%`;
+            if (elBarProduktif) elBarProduktif.style.width = `${pctProduktif.toFixed(1)}%`;
+
+            if (elSexRatio) {
+                elSexRatio.textContent = `Rasio ${sexRatio} · Selisih ${fmt(Math.abs(sumLaki - sumPerempuan))} jiwa`;
+            }
         };
 
         form.addEventListener('input', recalc);

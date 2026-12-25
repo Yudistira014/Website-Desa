@@ -97,6 +97,7 @@ async function renderAdminDashboard(req, res, section = 'ringkasan') {
             bantuanWarga,
             layananKesehatan,
             daftarUsers,
+            settingsTab: req.query.tab || 'profil',
             error: req.query.error,
             success: req.query.success,
             isVercel: process.env.VERCEL === '1',
@@ -626,17 +627,17 @@ router.post('/admin/pengaturan/ttd', cekAdmin, async (req, res) => {
     const ttdData = typeof req.body.ttd_kepala_desa === 'string' ? req.body.ttd_kepala_desa.trim() : '';
     const validDataUrl = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=\r\n]+$/.test(ttdData);
     if (!validDataUrl || ttdData.length < 120) {
-        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Silakan goreskan atau unggah gambar tanda tangan Kepala Desa terlebih dahulu'));
+        return res.redirect('/admin/pengaturan?tab=ttd&error=' + encodeURIComponent('Silakan goreskan atau unggah gambar tanda tangan Kepala Desa terlebih dahulu'));
     }
 
     try {
         await ensurePengaturanTable();
         await db.query('UPDATE pengaturan_desa SET ttd_kepala_desa = ? WHERE id = 1', [ttdData]);
         await syncPengaturanDesa(db, true);
-        return res.redirect('/admin/pengaturan?success=' + encodeURIComponent('Bentuk tanda tangan resmi Kepala Desa berhasil diperbarui'));
+        return res.redirect('/admin/pengaturan?tab=ttd&success=' + encodeURIComponent('Bentuk tanda tangan resmi Kepala Desa berhasil diperbarui'));
     } catch (err) {
         console.error('Gagal menyimpan tanda tangan Kepala Desa:', err.message);
-        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Gagal menyimpan tanda tangan Kepala Desa'));
+        return res.redirect('/admin/pengaturan?tab=ttd&error=' + encodeURIComponent('Gagal menyimpan tanda tangan Kepala Desa'));
     }
 });
 
@@ -645,9 +646,9 @@ router.post('/admin/pengaturan/ttd/reset', cekAdmin, async (req, res) => {
         await ensurePengaturanTable();
         await db.query('UPDATE pengaturan_desa SET ttd_kepala_desa = NULL WHERE id = 1');
         await syncPengaturanDesa(db, true);
-        return res.redirect('/admin/pengaturan?success=' + encodeURIComponent('Tanda tangan Kepala Desa dikembalikan ke bentuk default sistem'));
+        return res.redirect('/admin/pengaturan?tab=ttd&success=' + encodeURIComponent('Tanda tangan Kepala Desa dikembalikan ke bentuk default sistem'));
     } catch (err) {
-        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Gagal mereset tanda tangan Kepala Desa'));
+        return res.redirect('/admin/pengaturan?tab=ttd&error=' + encodeURIComponent('Gagal mereset tanda tangan Kepala Desa'));
     }
 });
 
@@ -657,62 +658,62 @@ router.post('/admin/pengaturan/password', cekAdmin, async (req, res) => {
     const confirmPassword = typeof req.body.confirm_password === 'string' ? req.body.confirm_password : '';
 
     if (!currentPassword || newPassword.length < 4) {
-        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Password saat ini wajib diisi dan password baru minimal 4 karakter'));
+        return res.redirect('/admin/pengaturan?tab=keamanan&error=' + encodeURIComponent('Password saat ini wajib diisi dan password baru minimal 4 karakter'));
     }
     if (newPassword !== confirmPassword) {
-        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Konfirmasi password baru tidak cocok'));
+        return res.redirect('/admin/pengaturan?tab=keamanan&error=' + encodeURIComponent('Konfirmasi password baru tidak cocok'));
     }
 
     try {
         await ensureUsersTable();
         const [rows] = await db.query('SELECT id, password FROM users WHERE username = ? LIMIT 1', [req.session.user.username]);
         if (rows.length === 0 || !verifyPassword(currentPassword, rows[0].password)) {
-            return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Password saat ini yang Anda masukkan salah'));
+            return res.redirect('/admin/pengaturan?tab=keamanan&error=' + encodeURIComponent('Password saat ini yang Anda masukkan salah'));
         }
         await db.query('UPDATE users SET password = ? WHERE id = ?', [hashPassword(newPassword), rows[0].id]);
-        return res.redirect('/admin/pengaturan?success=' + encodeURIComponent('Password akun admin berhasil diperbarui & terenkripsi'));
+        return res.redirect('/admin/pengaturan?tab=keamanan&success=' + encodeURIComponent('Password akun admin berhasil diperbarui & terenkripsi'));
     } catch (err) {
         console.error('Gagal mengubah password admin:', err.message);
-        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Gagal memperbarui password'));
+        return res.redirect('/admin/pengaturan?tab=keamanan&error=' + encodeURIComponent('Gagal memperbarui password'));
     }
 });
 
 router.post('/admin/pengaturan/users/:id/role', cekAdmin, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isSafeInteger(id) || id < 1) {
-        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Akun tidak valid'));
+        return res.redirect('/admin/pengaturan?tab=akun&error=' + encodeURIComponent('Akun tidak valid'));
     }
     const roleBaru = req.body.role === 'admin' ? 'admin' : 'user';
     try {
         await ensureUsersTable();
         const [rows] = await db.query('SELECT id, username FROM users WHERE id = ? LIMIT 1', [id]);
-        if (rows.length === 0) return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Akun tidak ditemukan'));
+        if (rows.length === 0) return res.redirect('/admin/pengaturan?tab=akun&error=' + encodeURIComponent('Akun tidak ditemukan'));
         if (rows[0].username === req.session.user.username && roleBaru !== 'admin') {
-            return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Anda tidak dapat menurunkan hak akses akun Anda sendiri'));
+            return res.redirect('/admin/pengaturan?tab=akun&error=' + encodeURIComponent('Anda tidak dapat menurunkan hak akses akun Anda sendiri'));
         }
         await db.query('UPDATE users SET role = ? WHERE id = ?', [roleBaru, id]);
-        return res.redirect('/admin/pengaturan?success=' + encodeURIComponent(`Hak akses akun "${rows[0].username}" diubah menjadi ${roleBaru === 'admin' ? 'Admin' : 'Warga'}`));
+        return res.redirect('/admin/pengaturan?tab=akun&success=' + encodeURIComponent(`Hak akses akun "${rows[0].username}" diubah menjadi ${roleBaru === 'admin' ? 'Admin' : 'Warga'}`));
     } catch (err) {
-        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Gagal mengubah hak akses akun'));
+        return res.redirect('/admin/pengaturan?tab=akun&error=' + encodeURIComponent('Gagal mengubah hak akses akun'));
     }
 });
 
 router.post('/admin/pengaturan/users/:id/hapus', cekAdmin, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isSafeInteger(id) || id < 1) {
-        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Akun tidak valid'));
+        return res.redirect('/admin/pengaturan?tab=akun&error=' + encodeURIComponent('Akun tidak valid'));
     }
     try {
         await ensureUsersTable();
         const [rows] = await db.query('SELECT id, username FROM users WHERE id = ? LIMIT 1', [id]);
-        if (rows.length === 0) return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Akun tidak ditemukan'));
+        if (rows.length === 0) return res.redirect('/admin/pengaturan?tab=akun&error=' + encodeURIComponent('Akun tidak ditemukan'));
         if (rows[0].username === req.session.user.username) {
-            return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Anda tidak dapat menghapus akun yang sedang digunakan'));
+            return res.redirect('/admin/pengaturan?tab=akun&error=' + encodeURIComponent('Anda tidak dapat menghapus akun yang sedang digunakan'));
         }
         await db.query('DELETE FROM users WHERE id = ?', [id]);
-        return res.redirect('/admin/pengaturan?success=' + encodeURIComponent(`Akun "${rows[0].username}" berhasil dihapus`));
+        return res.redirect('/admin/pengaturan?tab=akun&success=' + encodeURIComponent(`Akun "${rows[0].username}" berhasil dihapus`));
     } catch (err) {
-        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Gagal menghapus akun pengguna'));
+        return res.redirect('/admin/pengaturan?tab=akun&error=' + encodeURIComponent('Gagal menghapus akun pengguna'));
     }
 });
 

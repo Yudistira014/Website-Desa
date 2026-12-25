@@ -5014,6 +5014,137 @@ body.admin-body {
     flex-wrap: wrap;
 }
 
+/* Desain Tabbed Halaman Pengaturan Admin ------------------------------------- */
+.settings-shell {
+    display: grid;
+    gap: 18px;
+}
+
+.settings-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+}
+
+.settings-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font: 600 0.88rem var(--font);
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color var(--ease), color var(--ease), box-shadow var(--ease);
+}
+
+.settings-tab svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+.settings-tab:hover {
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.settings-tab.is-active {
+    background: var(--primary-700);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(15, 104, 72, 0.22);
+}
+
+.settings-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: rgba(15, 23, 42, 0.08);
+}
+
+.settings-tab.is-active .settings-tab-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+}
+
+.settings-pane[hidden] {
+    display: none !important;
+}
+
+.settings-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+}
+
+.settings-pane-foot {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 8px;
+    margin-top: 6px;
+    border-top: 1px solid var(--line);
+}
+
+.settings-ttd-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.settings-ttd-side {
+    display: grid;
+    gap: 12px;
+}
+
+.settings-ttd-side .settings-ttd-preview {
+    margin-bottom: 0;
+    min-height: 215px;
+}
+
+.settings-ttd-role {
+    margin: 4px 0 2px;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+@media (max-width: 900px) {
+    .settings-form-grid,
+    .settings-ttd-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .settings-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .settings-tab {
+        justify-content: center;
+        padding: 9px 10px;
+        font-size: 0.82rem;
+    }
+    .settings-pane-foot .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

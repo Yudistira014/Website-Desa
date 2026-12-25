@@ -5145,6 +5145,42 @@ body.admin-body {
     }
 }
 
+/* Grafik Garis Statistik SVG (Pengganti Donut) ------------------------------- */
+.stat-line-chart-wrap {
+    width: 100%;
+    padding: 8px 6px 2px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+}
+
+.stat-line-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.stat-line-svg .slc-grid {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    opacity: 0.7;
+}
+
+.stat-line-svg .slc-axis-y,
+.stat-line-svg .slc-axis-x {
+    fill: var(--muted);
+    font-family: var(--font);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.stat-line-legend {
+    display: grid;
+    gap: 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

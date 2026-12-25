@@ -4975,6 +4975,45 @@ body.admin-body {
     color: var(--danger);
 }
 
+.settings-ttd-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    text-align: center;
+}
+
+.settings-ttd-preview img {
+    max-width: 220px;
+    max-height: 82px;
+    object-fit: contain;
+}
+
+.settings-ttd-placeholder {
+    margin: 6px 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.settings-ttd-name {
+    font-size: 0.88rem;
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.settings-ttd-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

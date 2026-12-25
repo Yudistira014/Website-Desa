@@ -41,9 +41,14 @@ async function ensurePengaturanTable(conn = db) {
             telepon VARCHAR(60) NOT NULL,
             jam_kerja VARCHAR(120) NOT NULL,
             visi TEXT,
-            deskripsi_wilayah TEXT
+            deskripsi_wilayah TEXT,
+            ttd_kepala_desa MEDIUMTEXT
         )
     `);
+    const [cols] = await conn.query("SHOW COLUMNS FROM pengaturan_desa LIKE 'ttd_kepala_desa'");
+    if (cols.length === 0) {
+        await conn.query('ALTER TABLE pengaturan_desa ADD COLUMN ttd_kepala_desa MEDIUMTEXT NULL AFTER deskripsi_wilayah');
+    }
     const [rows] = await conn.query('SELECT id FROM pengaturan_desa WHERE id = 1 LIMIT 1');
     if (rows.length === 0) {
         await conn.query(
@@ -82,6 +87,7 @@ async function syncPengaturanDesa(conn = db, force = false) {
             if (cfg.jam_kerja) infoDesa.jamKerja = cfg.jam_kerja;
             if (cfg.visi) infoDesa.visi = cfg.visi;
             if (cfg.deskripsi_wilayah) infoDesa.wilayah.deskripsi = cfg.deskripsi_wilayah;
+            infoDesa.ttdKepalaDesa = cfg.ttd_kepala_desa || null;
             lastPengaturanSyncAt = now;
         }
     } catch (err) {}

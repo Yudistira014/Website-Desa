@@ -354,9 +354,10 @@ router.post('/admin/surat-pengantar/:id/status', cekAdmin, async (req, res) => {
             return res.redirect('/admin/surat-pengantar?success=' + encodeURIComponent('Permohonan surat pengantar telah ditolak'));
         }
 
+        await syncPengaturanDesa();
         await db.query(
-            'UPDATE surat_pengantar SET status = ?, alasan_penolakan = NULL, penandatangan = ? WHERE id = ?',
-            [status, penandatangan, id]
+            'UPDATE surat_pengantar SET status = ?, alasan_penolakan = NULL, ttd_admin = ?, penandatangan = ? WHERE id = ?',
+            [status, infoDesa.ttdKepalaDesa || null, infoDesa.kepalaDesa || penandatangan, id]
         );
         return res.redirect('/admin/surat-pengantar?success=' + encodeURIComponent('Surat berhasil di-ACC dan otomatis dilengkapi tanda tangan resmi di PDF'));
     } catch (err) {
@@ -618,6 +619,35 @@ router.post('/admin/pengaturan/desa', cekAdmin, async (req, res) => {
     } catch (err) {
         console.error('Gagal menyimpan pengaturan desa:', err.message);
         return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Gagal menyimpan pengaturan desa'));
+    }
+});
+
+router.post('/admin/pengaturan/ttd', cekAdmin, async (req, res) => {
+    const ttdData = typeof req.body.ttd_kepala_desa === 'string' ? req.body.ttd_kepala_desa.trim() : '';
+    const validDataUrl = /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=\r\n]+$/.test(ttdData);
+    if (!validDataUrl || ttdData.length < 120) {
+        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Silakan goreskan atau unggah gambar tanda tangan Kepala Desa terlebih dahulu'));
+    }
+
+    try {
+        await ensurePengaturanTable();
+        await db.query('UPDATE pengaturan_desa SET ttd_kepala_desa = ? WHERE id = 1', [ttdData]);
+        await syncPengaturanDesa(db, true);
+        return res.redirect('/admin/pengaturan?success=' + encodeURIComponent('Bentuk tanda tangan resmi Kepala Desa berhasil diperbarui'));
+    } catch (err) {
+        console.error('Gagal menyimpan tanda tangan Kepala Desa:', err.message);
+        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Gagal menyimpan tanda tangan Kepala Desa'));
+    }
+});
+
+router.post('/admin/pengaturan/ttd/reset', cekAdmin, async (req, res) => {
+    try {
+        await ensurePengaturanTable();
+        await db.query('UPDATE pengaturan_desa SET ttd_kepala_desa = NULL WHERE id = 1');
+        await syncPengaturanDesa(db, true);
+        return res.redirect('/admin/pengaturan?success=' + encodeURIComponent('Tanda tangan Kepala Desa dikembalikan ke bentuk default sistem'));
+    } catch (err) {
+        return res.redirect('/admin/pengaturan?error=' + encodeURIComponent('Gagal mereset tanda tangan Kepala Desa'));
     }
 });
 

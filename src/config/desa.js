@@ -7,6 +7,7 @@ const infoDesa = {
     email: "kontak@desacendanaputih2.go.id",
     telepon: "081234567890",
     jamKerja: "Senin – Jumat, 08.00 – 15.00 WITA",
+    ttdKepalaDesa: null,
     populasi: "3.500",
     wilayah: {
         deskripsi: "Desa Cendana Putih 2 terletak di dataran rendah yang subur dengan lanskap sawah, perumahan, dan area publik yang terawat.",

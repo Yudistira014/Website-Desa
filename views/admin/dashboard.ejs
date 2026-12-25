@@ -1827,8 +1827,72 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                             </form>
                         </section>
 
-                        <!-- Kolom Kanan: Ubah Password Admin + Ringkasan Akun -->
+                        <!-- Kolom Kanan: Tanda Tangan Kepala Desa + Ubah Password + Akun -->
                         <div class="stack">
+                            <!-- Kartu Tanda Tangan Resmi Kepala Desa -->
+                            <section class="card">
+                                <div class="card-header">
+                                    <div>
+                                        <h2 class="card-title">
+                                            <span class="icon-box icon-box-sm"><%- include('../partials/icon', { name: 'edit' }) %></span>
+                                            Tanda Tangan Resmi Kepala Desa
+                                        </h2>
+                                        <p class="card-subtitle">Perbarui bentuk tanda tangan setiap pergantian Kepala Desa. Otomatis disematkan di PDF surat saat ACC.</p>
+                                    </div>
+                                    <span class="badge <%= desa.ttdKepalaDesa ? 'badge-success' : 'badge-warning' %>">
+                                        <%= desa.ttdKepalaDesa ? 'TTD Kustom Aktif' : 'TTD Default' %>
+                                    </span>
+                                </div>
+
+                                <!-- Pratinjau Tanda Tangan Aktif -->
+                                <div class="settings-ttd-preview">
+                                    <span class="surat-info-label">Tanda Tangan Aktif Saat Ini</span>
+                                    <% if (desa.ttdKepalaDesa) { %>
+                                        <img src="<%= desa.ttdKepalaDesa %>" alt="Tanda tangan resmi <%= desa.kepalaDesa %>">
+                                    <% } else { %>
+                                        <p class="settings-ttd-placeholder">Belum ada tanda tangan kustom — sistem menggunakan goresan tanda tangan default.</p>
+                                    <% } %>
+                                    <strong class="settings-ttd-name"><%= desa.kepalaDesa %></strong>
+                                </div>
+
+                                <form action="/admin/pengaturan/ttd" method="POST" id="settings-ttd-form">
+                                    <input type="hidden" name="ttd_kepala_desa" id="settings-ttd-input" value="">
+
+                                    <div class="form-group" style="margin-bottom: 12px;">
+                                        <label>Buat / Ganti Bentuk Tanda Tangan Baru</label>
+                                        <div class="sign-pad-wrap" id="settings-sign-wrap">
+                                            <canvas id="settings-sign-canvas" width="640" height="220" aria-label="Kanvas tanda tangan Kepala Desa"></canvas>
+                                            <span class="sign-pad-hint" id="settings-sign-hint">Goreskan tanda tangan Kepala Desa di sini...</span>
+                                        </div>
+                                        <div class="sign-pad-toolbar">
+                                            <button type="button" class="btn btn-outline btn-sm" id="settings-sign-clear">Ulangi / Bersihkan</button>
+                                            <label class="btn btn-outline btn-sm sign-upload-label">
+                                                <%- include('../partials/icon', { name: 'upload' }) %>
+                                                <span>Unggah Gambar TTD</span>
+                                                <input type="file" id="settings-sign-file" accept="image/png,image/jpeg,image/webp" hidden>
+                                            </label>
+                                        </div>
+                                        <p class="sign-error-msg" id="settings-sign-error" hidden>Silakan goreskan atau unggah gambar tanda tangan terlebih dahulu sebelum menyimpan.</p>
+                                    </div>
+
+                                    <div class="settings-ttd-actions">
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            <%- include('../partials/icon', { name: 'check-circle' }) %>
+                                            <span>Simpan Tanda Tangan Baru</span>
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <% if (desa.ttdKepalaDesa) { %>
+                                    <form action="/admin/pengaturan/ttd/reset" method="POST" data-confirm-title="Reset Tanda Tangan?" data-confirm="Kembalikan tanda tangan Kepala Desa ke bentuk default sistem?" style="margin-top: 10px;">
+                                        <button type="submit" class="btn btn-danger-soft btn-sm">
+                                            <%- include('../partials/icon', { name: 'trash' }) %>
+                                            <span>Reset ke Default</span>
+                                        </button>
+                                    </form>
+                                <% } %>
+                            </section>
+
                             <section class="card">
                                 <div class="card-header">
                                     <div>
@@ -2123,6 +2187,136 @@ const kesehatanNonaktif = daftarKesehatan.length - kesehatanAktif;
                 inputFoto.files = files;
                 showPhotoPreview(files[0]);
             }
+        });
+    })();
+</script>
+<% } %>
+<% if (activeSection === 'pengaturan') { %>
+<script>
+    (() => {
+        const form = document.getElementById('settings-ttd-form');
+        const canvas = document.getElementById('settings-sign-canvas');
+        if (!form || !canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        const hint = document.getElementById('settings-sign-hint');
+        const clearBtn = document.getElementById('settings-sign-clear');
+        const fileInput = document.getElementById('settings-sign-file');
+        const hiddenInput = document.getElementById('settings-ttd-input');
+        const errorMsg = document.getElementById('settings-sign-error');
+
+        let drawing = false;
+        let hasSignature = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        const setupCtx = () => {
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 3.2;
+            ctx.strokeStyle = '#0b1f3a';
+        };
+        setupCtx();
+
+        const clearCanvas = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            setupCtx();
+            hasSignature = false;
+            hiddenInput.value = '';
+            if (hint) hint.hidden = false;
+            if (errorMsg) errorMsg.hidden = true;
+        };
+
+        const getPos = e => {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        };
+
+        canvas.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            canvas.setPointerCapture(e.pointerId);
+            const p = getPos(e);
+            drawing = true;
+            hasSignature = true;
+            lastX = p.x;
+            lastY = p.y;
+            if (hint) hint.hidden = true;
+            if (errorMsg) errorMsg.hidden = true;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#0b1f3a';
+            ctx.fill();
+        });
+
+        canvas.addEventListener('pointermove', e => {
+            if (!drawing) return;
+            e.preventDefault();
+            const p = getPos(e);
+            const midX = (lastX + p.x) / 2;
+            const midY = (lastY + p.y) / 2;
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.quadraticCurveTo(lastX, lastY, midX, midY);
+            ctx.stroke();
+            lastX = p.x;
+            lastY = p.y;
+        });
+
+        const stop = () => { drawing = false; };
+        canvas.addEventListener('pointerup', stop);
+        canvas.addEventListener('pointercancel', stop);
+
+        if (clearBtn) clearBtn.addEventListener('click', clearCanvas);
+
+        if (fileInput) {
+            fileInput.addEventListener('change', () => {
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onload = () => {
+                        clearCanvas();
+                        const pad = 16;
+                        const maxW = canvas.width - pad * 2;
+                        const maxH = canvas.height - pad * 2;
+                        const ratio = Math.min(maxW / img.width, maxH / img.height);
+                        const drawW = img.width * ratio;
+                        const drawH = img.height * ratio;
+                        ctx.drawImage(img, (canvas.width - drawW) / 2, (canvas.height - drawH) / 2, drawW, drawH);
+
+                        // Bersihkan latar putih agar transparan rapi saat ditempel di kertas PDF
+                        try {
+                            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                            const d = imgData.data;
+                            for (let i = 0; i < d.length; i += 4) {
+                                if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) d[i + 3] = 0;
+                            }
+                            ctx.putImageData(imgData, 0, 0);
+                        } catch (err) {}
+
+                        hasSignature = true;
+                        if (hint) hint.hidden = true;
+                        if (errorMsg) errorMsg.hidden = true;
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+                fileInput.value = '';
+            });
+        }
+
+        form.addEventListener('submit', e => {
+            if (!hasSignature) {
+                e.preventDefault();
+                if (errorMsg) errorMsg.hidden = false;
+                return;
+            }
+            hiddenInput.value = canvas.toDataURL('image/png');
         });
     })();
 </script>

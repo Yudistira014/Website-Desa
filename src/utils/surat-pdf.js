@@ -277,12 +277,16 @@ function streamSuratPdf(res, surat, desa, options = {}) {
             .text('SAH & RESMI', stampCx - 20, stampCy + 8.5, { width: 40, align: 'center' })
             .restore();
 
-        // 2. Goresan Tanda Tangan Resmi Kepala Desa (otomatis terisi begitu di-ACC)
+        // 2. Goresan Tanda Tangan Resmi Kepala Desa (prioritas: snapshot surat saat ACC -> pengaturan Kepala Desa aktif -> vektor bawaan)
         let customDrawn = false;
-        if (typeof surat.ttd_admin === 'string' && surat.ttd_admin.startsWith('data:image/')) {
+        const activeTtd = (typeof surat.ttd_admin === 'string' && surat.ttd_admin.startsWith('data:image/'))
+            ? surat.ttd_admin
+            : (typeof desa.ttdKepalaDesa === 'string' && desa.ttdKepalaDesa.startsWith('data:image/') ? desa.ttdKepalaDesa : null);
+
+        if (activeTtd) {
             try {
-                doc.image(surat.ttd_admin, rightColX + 40, sigTopY + 28, {
-                    fit: [colWidth - 70, 50],
+                doc.image(activeTtd, rightColX + 36, sigTopY + 26, {
+                    fit: [colWidth - 72, 52],
                     align: 'center',
                     valign: 'center'
                 });
